@@ -11,6 +11,12 @@
 </p>
 
 <p align="center">
+  <a href="#about-the-developer"><img src="docs/author.jpg" width="22" height="22" alt="" align="center"></a>
+  Created, designed and built by <a href="https://github.com/mayank-sarathe"><b>Mayank Sarathe</b></a> <i>(Dynamic_Mack)</i> · <a href="https://github.com/mayank-sarathe">GitHub</a> · <a href="https://www.instagram.com/dynamic_mack">Instagram</a> · <a href="https://www.linkedin.com/in/mayank-sarathe">LinkedIn</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/mayank-sarathe"><img src="https://img.shields.io/static/v1?style=for-the-badge&label=GITHUB&message=FOLLOW&color=24292f&logo=github&logoColor=white" alt="Mayank Sarathe on GitHub"></a>
   <a href="https://github.com/mayank-sarathe/Mack-Web-Browser/releases/latest"><img src="https://img.shields.io/github/v/release/mayank-sarathe/Mack-Web-Browser?style=for-the-badge&label=LATEST&color=24292f&logo=github&logoColor=white" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/static/v1?style=for-the-badge&label=LICENSE&message=GPL-3.0&color=2ea44f" alt="GPL-3.0"></a>
   <img src="https://img.shields.io/static/v1?style=for-the-badge&label=ANDROID&message=11%2B&color=3DDC84&logo=android&logoColor=white" alt="Android 11 or newer">
@@ -23,14 +29,15 @@
 
 <p align="center">
   <a href="https://github.com/mayank-sarathe/Mack-Web-Browser/releases/latest">Download</a> ·
-  <a href="#install">Install</a> ·
-  <a href="#what-makes-mack-different">Why Mack</a> ·
+  <a href="#about-the-developer">About</a> ·
+  <a href="#support-mack">Support</a> ·
+  <a href="#why-mack">Why Mack</a> ·
+  <a href="#what-makes-mack-different">What is different</a> ·
   <a href="#what-you-get">Features</a> ·
   <a href="#screenshots">Screenshots</a> ·
+  <a href="#install">Install</a> ·
   <a href="#works-with-mackdex">MackDex</a> ·
   <a href="#build-from-source">Build</a> ·
-  <a href="#support-mack">Support</a> ·
-  <a href="#about-the-developer">About</a> ·
   <a href="PRIVACY.md">Privacy</a> ·
   <a href="HANDOFF.md">Developer notes</a>
 </p>
@@ -39,6 +46,8 @@
   <img src="docs/screenshots/v202-redesign-classic-dark.png" alt="Mack Web Browser Start Page in the Classic style, dark" width="49%">
   <img src="docs/screenshots/v202-redesign-material-you-dark.png" alt="Mack Web Browser Start Page in the Material You style, dark" width="49%">
 </p>
+
+<p align="center"><sub>© 2026 Mayank Sarathe (Dynamic_Mack) · free and open source under the GPL-3.0 · no account, no analytics, no server</sub></p>
 
 ---
 
@@ -56,6 +65,42 @@ Most Android browsers are phone browsers stretched onto a bigger screen. Mack is
 Mack is the companion of [MackDex](https://github.com/mayank-sarathe/MackDex), the app that turns an Android phone or tablet into a desktop. They work well together, but Mack is a full browser on its own and does not need MackDex.
 
 > **Honest note.** Mack shows web pages with Android's own System WebView. It is not Chrome or Firefox and has no engine of its own, so what a page can do depends on the WebView installed on your device. That also means no browser extensions, no Chrome sync, and no passkeys or Credential Manager sign-in. The [limits section](#honest-limits) lists everything that is known not to work.
+
+---
+
+<p align="center"><img src="docs/readme/sec_about.webp" alt="Who made Mack." width="100%"></p>
+
+## About the developer
+
+<table>
+<tr>
+<td width="110" valign="top"><img src="docs/author.jpg" width="96" height="96" alt="Mayank Sarathe"></td>
+<td valign="top">
+
+### 👋 Made by [**Mayank Sarathe**](https://github.com/mayank-sarathe) · *Dynamic_Mack*
+
+Mack Web Browser and its companion [MackDex](https://github.com/mayank-sarathe/MackDex) are designed, written, tested and released by **Mayank Sarathe**, an independent Android developer who wanted a real desktop browser, and a real desktop, on the tablet and phone he already owns.
+
+[GitHub](https://github.com/mayank-sarathe) · [Instagram @dynamic_mack](https://www.instagram.com/dynamic_mack) · [LinkedIn](https://www.linkedin.com/in/mayank-sarathe) · [Discord](https://discord.gg/jEbw6UYEkN)
+
+</td>
+</tr>
+</table>
+
+If you use Mack in a video, a post or a project, a mention of **Mayank Sarathe (Dynamic_Mack)** and a link back to this page is the credit that helps most.
+
+<p align="center"><img src="docs/readme/sec_support.webp" alt="One developer, one browser." width="100%"></p>
+
+## Support Mack
+
+Mack is free, open source and has no ads, no account and no tracking, so there is no company behind it. It is built and maintained by **one person**, and it only keeps growing if people use it, share it and back it. If Mack makes your phone or tablet better, here is how you can help:
+
+- ⭐ **Star the project** on [GitHub](https://github.com/mayank-sarathe/Mack-Web-Browser). It is the simplest way for others to find it.
+- 💬 **Join the Dynamic Mack Discord** and say hello: [discord.gg/jEbw6UYEkN](https://discord.gg/jEbw6UYEkN).
+- 📣 **Tell a friend**, post your setup, or show Mack on a monitor. Screenshots are very welcome.
+- 🧪 **Test it on your device** (any brand) and report what works and what does not. That helps more than you would think.
+- 🔔 **Follow** [Instagram](https://www.instagram.com/dynamic_mack) and [LinkedIn](https://www.linkedin.com/in/mayank-sarathe) for releases and progress.
+- **Donate.** [Sponsor me on GitHub](https://github.com/sponsors/mayank-sarathe), once or monthly, or [donate in India with Razorpay](https://razorpay.me/@mayanksarathe5518) by UPI or card. It is always optional and never unlocks anything. The Sponsor button inside Mack (About & Support) is in the source now and appears in the next release.
 
 ---
 
@@ -324,41 +369,6 @@ Developer history and decisions are in [HANDOFF.md](HANDOFF.md).
 - **Developer:** see [About the developer](#about-the-developer).
 
 ---
-
-<p align="center"><img src="docs/readme/sec_support.webp" alt="One developer, one browser." width="100%"></p>
-
-## Support Mack
-
-Mack is free, open source and has no ads, no account and no tracking, so there is no company behind it. It is built and maintained by **one person**, and it only keeps growing if people use it, share it and back it. If Mack makes your phone or tablet better, here is how you can help:
-
-- ⭐ **Star the project** on [GitHub](https://github.com/mayank-sarathe/Mack-Web-Browser). It is the simplest way for others to find it.
-- 💬 **Join the Dynamic Mack Discord** and say hello: [discord.gg/jEbw6UYEkN](https://discord.gg/jEbw6UYEkN).
-- 📣 **Tell a friend**, post your setup, or show Mack on a monitor. Screenshots are very welcome.
-- 🧪 **Test it on your device** (any brand) and report what works and what does not. That helps more than you would think.
-- 🔔 **Follow** [Instagram](https://www.instagram.com/dynamic_mack) and [LinkedIn](https://www.linkedin.com/in/mayank-sarathe) for releases and progress.
-- **Donate.** [Sponsor me on GitHub](https://github.com/sponsors/mayank-sarathe), once or monthly, or [donate in India with Razorpay](https://razorpay.me/@mayanksarathe5518) by UPI or card. It is always optional and never unlocks anything. The Sponsor button inside Mack (About & Support) is in the source now and appears in the next release.
-
-
-<p align="center"><img src="docs/readme/sec_about.webp" alt="Who made Mack." width="100%"></p>
-
-## About the developer
-
-<table>
-<tr>
-<td width="110" valign="top"><img src="docs/author.jpg" width="96" height="96" alt="Mayank Sarathe"></td>
-<td valign="top">
-
-### 👋 Made by [**Mayank Sarathe**](https://github.com/mayank-sarathe) · *Dynamic_Mack*
-
-Mack Web Browser and its companion [MackDex](https://github.com/mayank-sarathe/MackDex) are designed, written, tested and released by **Mayank Sarathe**, an independent Android developer who wanted a real desktop browser, and a real desktop, on the tablet and phone he already owns.
-
-[GitHub](https://github.com/mayank-sarathe) · [Instagram @dynamic_mack](https://www.instagram.com/dynamic_mack) · [LinkedIn](https://www.linkedin.com/in/mayank-sarathe) · [Discord](https://discord.gg/jEbw6UYEkN)
-
-</td>
-</tr>
-</table>
-
-If you use Mack in a video, a post or a project, a mention of **Mayank Sarathe (Dynamic_Mack)** and a link back to this page is the credit that helps most.
 
 ## Credits and licence
 

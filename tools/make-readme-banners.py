@@ -32,15 +32,15 @@ BROWSER = sys.argv[1] if len(sys.argv) > 1 else "brave-browser"
 
 BANNERS = [  # file, number, label, title
     ("sec_why", "01", "WHY MACK", "A desktop browser for Android."),
-    ("sec_different", "02", "WHAT MAKES MACK DIFFERENT", "Share. Download. Block."),
-    ("sec_features", "03", "WHAT YOU GET", "Everything a real browser needs."),
-    ("sec_screens", "04", "SCREENSHOTS", "See it on a real tablet."),
-    ("sec_install", "05", "INSTALL", "Ready in about a minute."),
-    ("sec_mackdex", "06", "WORKS WITH MACKDEX", "Better together."),
-    ("sec_privacy", "07", "PRIVACY", "Your data stays yours."),
-    ("sec_limits", "08", "HONEST LIMITS", "What does not work yet."),
-    ("sec_support", "09", "SUPPORT MACK", "One developer, one browser."),
-    ("sec_about", "10", "ABOUT THE DEVELOPER", "Who made Mack."),
+    ("sec_about", "02", "ABOUT THE DEVELOPER", "Who made Mack."),
+    ("sec_support", "03", "SUPPORT MACK", "One developer, one browser."),
+    ("sec_different", "04", "WHAT MAKES MACK DIFFERENT", "Share. Download. Block."),
+    ("sec_features", "05", "WHAT YOU GET", "Everything a real browser needs."),
+    ("sec_screens", "06", "SCREENSHOTS", "See it on a real tablet."),
+    ("sec_install", "07", "INSTALL", "Ready in about a minute."),
+    ("sec_mackdex", "08", "WORKS WITH MACKDEX", "Better together."),
+    ("sec_privacy", "09", "PRIVACY", "Your data stays yours."),
+    ("sec_limits", "10", "HONEST LIMITS", "What does not work yet."),
 ]
 W, H = 1200, 150
 
