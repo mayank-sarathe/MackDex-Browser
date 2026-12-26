@@ -27,6 +27,7 @@ object MyState {
             .put("chips", newtab.optJSONObject("chips") ?: JSONObject())
             .put("hero", newtab.optBoolean("hero", true))
             .put("projects", newtab.optBoolean("projects", true))
+            .put("projectList", newtab.optJSONArray("projectList") ?: JSONArray())
             .put("meetHosts", newtab.optJSONArray("meetHosts") ?: org.json.JSONArray())
             .put("turbo", newtab.optJSONObject("turbo") ?: JSONObject())
     }
