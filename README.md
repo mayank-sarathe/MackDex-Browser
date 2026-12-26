@@ -42,7 +42,7 @@
 
 ---
 
-<p align="center"><img src="docs/readme/sec_why.webp" alt="A real browser for a big screen." width="100%"></p>
+<p align="center"><img src="docs/readme/sec_why.webp" alt="A desktop browser for Android." width="100%"></p>
 
 ## Why Mack
 
@@ -94,7 +94,7 @@ Mack splits a download into several connections at once, so a file from a server
 
 ---
 
-<p align="center"><img src="docs/readme/sec_features.webp" alt="Everything in one browser." width="100%"></p>
+<p align="center"><img src="docs/readme/sec_features.webp" alt="Everything a real browser needs." width="100%"></p>
 
 ## What you get
 
@@ -190,7 +190,7 @@ The full list is in the app: menu, **Help & shortcuts**.
 
 ---
 
-<p align="center"><img src="docs/readme/sec_screenshots.webp" alt="See it for yourself." width="100%"></p>
+<p align="center"><img src="docs/readme/sec_screens.webp" alt="Mack on a real tablet." width="100%"></p>
 
 ## Screenshots
 
@@ -217,7 +217,7 @@ More pictures are in [docs/screenshots](docs/screenshots).
 
 ---
 
-<p align="center"><img src="docs/readme/sec_install.webp" alt="Up and running in a minute." width="100%"></p>
+<p align="center"><img src="docs/readme/sec_install.webp" alt="Ready in about a minute." width="100%"></p>
 
 ## Install
 
@@ -249,7 +249,7 @@ Work Mode needs MackDex `1b128a7` or newer. The details are in [docs/BROWSER_IPC
 
 ---
 
-<p align="center"><img src="docs/readme/sec_privacy.webp" alt="Your data stays with you." width="100%"></p>
+<p align="center"><img src="docs/readme/sec_privacy.webp" alt="Your data stays yours." width="100%"></p>
 
 ## Privacy
 
@@ -276,8 +276,6 @@ Mack tells you what it cannot do instead of hiding it.
 - **Tested on** a Redmi Pad Pro 5G (Android 16, HyperOS 3) and at mocked phone sizes. A real phone, 1080p screens and other brands are not verified. If you try it, please tell us on [Discord](https://discord.gg/jEbw6UYEkN) or in an [issue](https://github.com/mayank-sarathe/Mack-Web-Browser/issues/new).
 
 ---
-
-<p align="center"><img src="docs/readme/sec_build.webp" alt="Make it yourself." width="100%"></p>
 
 ## Build from source
 
@@ -318,8 +316,6 @@ Developer history and decisions are in [HANDOFF.md](HANDOFF.md).
 
 ---
 
-<p align="center"><img src="docs/readme/sec_community.webp" alt="Come and say hello." width="100%"></p>
-
 ## Community and contact
 
 - **Discord:** the Dynamic Mack community, [discord.gg/jEbw6UYEkN](https://discord.gg/jEbw6UYEkN). Help, ideas, testing on other devices and release news.
@@ -329,7 +325,7 @@ Developer history and decisions are in [HANDOFF.md](HANDOFF.md).
 
 ---
 
-<p align="center"><img src="docs/readme/sec_support.webp" alt="One developer, one project." width="100%"></p>
+<p align="center"><img src="docs/readme/sec_support.webp" alt="One developer, one browser." width="100%"></p>
 
 ## Support Mack
 
@@ -363,8 +359,6 @@ Mack Web Browser and its companion [MackDex](https://github.com/mayank-sarathe/M
 </table>
 
 If you use Mack in a video, a post or a project, a mention of **Mayank Sarathe (Dynamic_Mack)** and a link back to this page is the credit that helps most.
-
-<p align="center"><img src="docs/readme/sec_credits.webp" alt="Built on open source." width="100%"></p>
 
 ## Credits and licence
 
