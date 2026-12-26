@@ -149,7 +149,7 @@ class HistoryPanel(private val env: PanelEnv) : SidebarPanel {
         bar.addView(kit.smallButton("Clear last hour") { val n = store.clearLastHour(); env.toast(if (n == 0) "Nothing visited in the last hour" else "Cleared $n ${if (n == 1) "page" else "pages"}"); env.sidebar().renderBody() }, LayoutParams(LayoutParams.WRAP_CONTENT, dp(34)).apply { marginEnd = dp(6) })
         bar.addView(kit.smallButton("Clear all", danger = true) {
             // Cannot be undone, so it asks first.
-            StyledDialog.show(context, kit, "Clear all history?", "All ${list.size} visited ${if (list.size == 1) "page" else "pages"} will be removed from this profile's history. This cannot be undone.", positive = "Clear all", danger = true) { store.clearHistory(); env.sidebar().renderBody() }
+            StyledDialog.show(context, kit, "Clear all history?", store.history().size.let { n -> "All $n visited ${if (n == 1) "page" else "pages"} in this profile's history will be removed" + (if (query.isNotEmpty()) ", not only the ones this search shows" else "") + ". This cannot be undone." }, positive = "Clear all", danger = true) { store.clearHistory(); env.sidebar().renderBody() }
         })
         body.addView(bar)
         HistoryLogic.group(list, { it.time }, System.currentTimeMillis()).forEach { (bucket, items) ->
@@ -207,7 +207,7 @@ class DownloadsPanel(private val env: PanelEnv, private val downloads: DownloadC
             DownloadState.COMPLETED -> "Saved to Downloads \u00B7 " + ByteFormat.size(maxOf(r.total, r.done))
             DownloadState.FAILED -> "Failed" + (d.error?.let { " \u00B7 $it" } ?: "") + if (r.done > 0) " \u00B7 ${ByteFormat.size(r.done)} kept" else ""
             DownloadState.CANCELED -> "Canceled"
-            DownloadState.PAUSED -> "Paused \u00B7 " + (if (r.total > 0) "${ByteFormat.size(r.done)} of ${ByteFormat.size(r.total)}" else ByteFormat.size(r.done))
+            DownloadState.PAUSED -> (d.error?.takeIf { it.startsWith("Waiting for") } ?: "Paused") + " \u00B7 " + (if (r.total > 0) "${ByteFormat.size(r.done)} of ${ByteFormat.size(r.total)}" else ByteFormat.size(r.done))
             else -> {
                 val rate = ByteFormat.rate(r.bytesPerSecond)
                 val eta = if (r.total > r.done) io.github.mackweb.browser.engine.DownloadNotifier.eta(r.total - r.done, r.bytesPerSecond) else ""

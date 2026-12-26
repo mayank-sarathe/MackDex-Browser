@@ -14,13 +14,17 @@ import io.github.mackweb.browser.engine.ExternalLinks
  */
 class ExternalLinkPrompt(private val context: Context, private val kit: () -> Kit, private val toast: (String) -> Unit) {
     private var dialog: Dialog? = null
+    private val throttle = ExternalLinks.Throttle()
 
     fun ask(tab: EngineTab, link: ExternalLinks.Link) {
-        if (dialog?.isShowing == true) return
-        val intent = intentFor(link, context.packageName)
-        if (intent == null) { noApp(tab, link); return }
+        if (dialog?.isShowing == true || !throttle.mayAsk(tab.id)) return
+        // A link that cannot be turned into a safe intent does nothing at all. Its web fallback is NOT loaded here: that would be a
+        // navigation the page chose and the user never agreed to.
+        val intent = intentFor(link, context.packageName) ?: return
+        throttle.asked(tab.id)
         val shown = if (link.url.length > 140) link.url.take(140) + "…" else link.url
-        dialog = StyledDialog.show(context, kit(), "Open in another app?", "This page wants to open ${link.what}. Mack will hand this link to the app you choose:\n\n$shown",
+        val site = io.github.mackweb.browser.engine.UrlPolicy.webHostOf(tab.url) ?: "This page"
+        dialog = StyledDialog.show(context, kit(), "Open in another app?", "$site wants to open ${link.what}. Mack will hand this link to another app on your device:\n\n$shown",
             positive = "Open", negative = "Stay in Mack", guardMs = 500, consent = true) {
             try { context.startActivity(intent) } catch (_: Exception) { noApp(tab, link) }
         }
@@ -46,9 +50,7 @@ class ExternalLinkPrompt(private val context: Context, private val kit: () -> Ki
             i.addCategory(Intent.CATEGORY_BROWSABLE)
             i.component = null
             i.selector = null
-            i.flags = i.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
-                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION).inv()
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            i.flags = Intent.FLAG_ACTIVITY_NEW_TASK   // nothing the link asked for survives: no grant flags, no task tricks
             return i
         }
     }

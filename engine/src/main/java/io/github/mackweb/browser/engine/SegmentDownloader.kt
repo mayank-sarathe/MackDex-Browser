@@ -71,7 +71,7 @@ class SegmentDownloader(
                 if (++tries > 1) return fallbackSingle("Server did not keep the file stable; using one connection", restarted = true)
             }
             catch (e: Abort) { saveState(); return HttpDownloadJob.Result(e.outcome, e.message) }
-            catch (e: IOException) { saveState(); return HttpDownloadJob.Result(if (stop == HttpDownloadJob.Outcome.CANCELED) HttpDownloadJob.Outcome.CANCELED else HttpDownloadJob.Outcome.FAILED, e.message ?: "Network error") }
+            catch (e: IOException) { saveState(); return HttpDownloadJob.Result(stop ?: HttpDownloadJob.Outcome.FAILED, e.message ?: "Network error") }   // Pause or Cancel during a stall is not a failure
         }
     }
 

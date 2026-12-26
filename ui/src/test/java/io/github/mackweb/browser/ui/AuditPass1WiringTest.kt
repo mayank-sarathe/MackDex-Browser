@@ -38,8 +38,13 @@ class AuditPass1WiringTest {
         val p = read("ExternalLinkPrompt.kt")
         assertTrue(p.contains("i.component = null") && p.contains("i.selector = null") && p.contains("Intent.CATEGORY_BROWSABLE"))
         assertTrue(p.contains("consent = true") && p.contains("guardMs = 500"))
+        // penetration test, 27 Dec 2026: no fallback page before the user answered, only NEW_TASK survives, the site is named, a quiet period after each question
+        assertTrue(p.contains("val intent = intentFor(link, context.packageName) ?: return"))
+        assertTrue(p.contains("i.flags = Intent.FLAG_ACTIVITY_NEW_TASK") && p.contains("UrlPolicy.webHostOf(tab.url)"))
+        assertTrue(p.contains("!throttle.mayAsk(tab.id)") && p.contains("throttle.asked(tab.id)"))
         val w = File("../engine-webview/src/main/java/io/github/mackweb/browser/engine/webview/WebViewTab.kt").readText()
         assertTrue(w.contains("ExternalLinks.mayAsk(request.isForMainFrame, request.hasGesture(), request.isRedirect)"))
         assertTrue(w.contains("UrlPolicy.rememberHttpChoice(wanted)") && w.contains("UrlPolicy.rememberHttpChoice(u)"))
+        assertTrue("Try HTTP only from a tap on the main frame", w.contains("if (request.isForMainFrame && request.hasGesture() && !request.isRedirect) openDowngrade(target)"))
     }
 }

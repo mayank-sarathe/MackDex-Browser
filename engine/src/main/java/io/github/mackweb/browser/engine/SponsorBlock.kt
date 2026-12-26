@@ -97,11 +97,14 @@ object MiniJson {
 
     private class P(val s: String) {
         var i = 0
+        /** Nesting is capped: a reply made of thousands of `[` would otherwise overflow the stack and take the app down. */
+        var depth = 0
+        fun <T> nested(f: () -> T): T { if (++depth > 64) error("nested too deeply"); try { return f() } finally { depth-- } }
         fun ws() { while (i < s.length && s[i].isWhitespace()) i++ }
         fun value(): Any? {
             ws(); if (i >= s.length) error("eof")
             return when (val c = s[i]) {
-                '{' -> obj(); '[' -> arr(); '"' -> str()
+                '{' -> nested { obj() }; '[' -> nested { arr() }; '"' -> str()
                 't' -> lit("true", true); 'f' -> lit("false", false); 'n' -> lit("null", null)
                 else -> if (c == '-' || c.isDigit()) num() else error("unexpected $c")
             }

@@ -540,7 +540,8 @@ internal class WebViewTab(
     private inner class Client : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val target = request.url.toString()
-            if (target.startsWith("$DOWNGRADE_SCHEME:", true)) { openDowngrade(target); return true }
+            // "Try HTTP" exists only as a link the user taps on Mack's own error page: never from a frame, a script or a redirect.
+            if (target.startsWith("$DOWNGRADE_SCHEME:", true)) { if (request.isForMainFrame && request.hasGesture() && !request.isRedirect) openDowngrade(target); return true }
             if (target.startsWith("${io.github.mackweb.browser.engine.CrashRecovery.EXTERNAL_SCHEME}:", true)) { openExternal(target); return true }
             if (!UrlPolicy.isNavigable(target)) {
                 // Not a web address. file:, javascript:, content: ... are refused outright. A link another app handles (tel:, upi:, intent: ...)

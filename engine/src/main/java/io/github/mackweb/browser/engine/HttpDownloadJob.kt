@@ -125,7 +125,7 @@ class HttpDownloadJob(
                 } finally { conn.disconnect() }
             }
             return Result(Outcome.FAILED, "Too many redirects")
-        } catch (e: IOException) { return Result(if (stop == Outcome.CANCELED) Outcome.CANCELED else Outcome.FAILED, e.message ?: "Network error") }
+        } catch (e: IOException) { return Result(stop ?: Outcome.FAILED, e.message ?: "Network error") }
     }
 
     private fun copy(input: InputStream, start: Long, restarted: Boolean): Result {

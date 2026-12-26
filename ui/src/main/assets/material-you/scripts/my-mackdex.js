@@ -425,7 +425,7 @@
     // The project sidebar: slides in from the left (To-Do opens on the left, Customize and Bookmarks on the right). On a phone it rises
     // from the bottom above the tool bar. It is built from the validated list the app hands over; every string goes in as text, and a
     // link is only used when it points at the developer's GitHub account.
-    var PJL = [], PJ_OK = /^https:\/\/github\.com\/mayank-sarathe(\/[A-Za-z0-9._~%-]+)*\/?(#[A-Za-z0-9._~%-]*)?$/, PJ_ART = { mackdex: "images/proj_mackdex.webp", visionpath: "images/proj_visionpath.webp" };
+    var PJL = [], PJ_OK = /^https:\/\/github\.com\/mayank-sarathe(\/(?!\.{1,2}(?:[\/#]|$))[A-Za-z0-9._~-]+)*\/?(#[A-Za-z0-9._~-]*)?$/, PJ_ART = { mackdex: "images/proj_mackdex.webp", visionpath: "images/proj_visionpath.webp" };
     function tx(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
     function projSide(on) {
         var side = $("mdxProjSide"), scrim = $("mdxProjScrim");
