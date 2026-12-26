@@ -20,7 +20,7 @@
   <a href="https://github.com/mayank-sarathe/Mack-Web-Browser/releases/latest"><img src="https://img.shields.io/github/v/release/mayank-sarathe/Mack-Web-Browser?style=for-the-badge&label=LATEST&color=24292f&logo=github&logoColor=white" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/static/v1?style=for-the-badge&label=LICENSE&message=GPL-3.0&color=2ea44f" alt="GPL-3.0"></a>
   <img src="https://img.shields.io/static/v1?style=for-the-badge&label=ANDROID&message=11%2B&color=3DDC84&logo=android&logoColor=white" alt="Android 11 or newer">
-  <a href="https://discord.gg/jEbw6UYEkN"><img src="https://img.shields.io/static/v1?style=for-the-badge&label=DISCORD&message=JOIN&color=5865F2&logo=discord&logoColor=white" alt="Join the Dynamic Mack Discord"></a>
+  <a href="https://discord.gg/8YBNjNqHh2"><img src="https://img.shields.io/static/v1?style=for-the-badge&label=DISCORD&message=JOIN&color=5865F2&logo=discord&logoColor=white" alt="Join the Dynamic Mack Discord"></a>
   <a href="https://www.instagram.com/dynamic_mack"><img src="https://img.shields.io/static/v1?style=for-the-badge&label=INSTAGRAM&message=FOLLOW&color=E4405F&logo=instagram&logoColor=white" alt="Follow on Instagram"></a>
   <a href="#support-mack"><img src="https://img.shields.io/static/v1?style=for-the-badge&label=SUPPORT&message=MACK&color=FF3B30&logo=githubsponsors&logoColor=white" alt="Support Mack"></a>
   <a href="https://github.com/sponsors/mayank-sarathe"><img src="https://img.shields.io/static/v1?style=for-the-badge&label=SPONSOR&message=ON+GITHUB&color=EA4AAA&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub"></a>
@@ -81,7 +81,7 @@ Mack is the companion of [MackDex](https://github.com/mayank-sarathe/MackDex), t
 
 Mack Web Browser and its companion [MackDex](https://github.com/mayank-sarathe/MackDex) are designed, written, tested and released by **Mayank Sarathe**, an independent Android developer who wanted a real desktop browser, and a real desktop, on the tablet and phone he already owns.
 
-[GitHub](https://github.com/mayank-sarathe) · [Instagram @dynamic_mack](https://www.instagram.com/dynamic_mack) · [LinkedIn](https://www.linkedin.com/in/mayank-sarathe) · [Discord](https://discord.gg/jEbw6UYEkN)
+[GitHub](https://github.com/mayank-sarathe) · [Instagram @dynamic_mack](https://www.instagram.com/dynamic_mack) · [LinkedIn](https://www.linkedin.com/in/mayank-sarathe) · [Discord](https://discord.gg/8YBNjNqHh2)
 
 </td>
 </tr>
@@ -96,7 +96,7 @@ If you use Mack in a video, a post or a project, a mention of **Mayank Sarathe (
 Mack is free, open source and has no ads, no account and no tracking, so there is no company behind it. It is built and maintained by **one person**, and it only keeps growing if people use it, share it and back it. If Mack makes your phone or tablet better, here is how you can help:
 
 - ⭐ **Star the project** on [GitHub](https://github.com/mayank-sarathe/Mack-Web-Browser). It is the simplest way for others to find it.
-- 💬 **Join the Dynamic Mack Discord** and say hello: [discord.gg/jEbw6UYEkN](https://discord.gg/jEbw6UYEkN).
+- 💬 **Join the Dynamic Mack Discord** and say hello: [discord.gg/8YBNjNqHh2](https://discord.gg/8YBNjNqHh2).
 - 📣 **Tell a friend**, post your setup, or show Mack on a monitor. Screenshots are very welcome.
 - 🧪 **Test it on your device** (any brand) and report what works and what does not. That helps more than you would think.
 - 🔔 **Follow** [Instagram](https://www.instagram.com/dynamic_mack) and [LinkedIn](https://www.linkedin.com/in/mayank-sarathe) for releases and progress.
@@ -120,7 +120,7 @@ Open **Google Meet, Zoom, Teams, Jitsi or any web meeting** in Mack, press **Sha
 - **Two ways to capture.** With [MackDex](#works-with-mackdex) installed, its helper streams the screen to the page. Without it, Mack uses Android's own screen-capture prompt. Both paths were tested on a real tablet.
 - **Looks like a desktop browser.** Turn on the desktop-site switch and sites treat Mack like a laptop browser.
 
-> **Honest note.** The share itself (both capture paths, start, stop and the page's own stop) is tested. Joining a live Meet or Zoom call end to end inside Mack has not been confirmed yet, so treat that as in testing and tell us how it goes on [Discord](https://discord.gg/jEbw6UYEkN). See [Honest limits](#honest-limits).
+> **Honest note.** The share itself (both capture paths, start, stop and the page's own stop) is tested. Joining a live Meet or Zoom call end to end inside Mack has not been confirmed yet, so treat that as in testing and tell us how it goes on [Discord](https://discord.gg/8YBNjNqHh2). See [Honest limits](#honest-limits).
 
 ### 2. Fast downloads (Turbo)
 
@@ -318,7 +318,7 @@ Mack tells you what it cannot do instead of hiding it.
 - **Ads.** YouTube ad blocking was checked on YouTube's desktop site for ads that play before a video; ads in the middle of a video, on other sites' players, and YouTube's future changes are not guaranteed. Server-side ad insertion (stitched video ads) cannot be blocked by a URL filter, and some sites with anti-adblock walls may still show a notice.
 - **Google Meet.** Meet asks for Chrome's on-device speech recognition, which WebView does not have. Mack removes the speech API on `meet.google.com` only so the tab does not crash. Joining a live call with microphone, camera and screen share inside Mack has not been tested end to end. If a tab ever stops, you get a **This page stopped unexpectedly** page with **Reload** and, on Meet, **Open in another app**.
 - **Not built yet:** bookmark folders, a download-link sniffer, Android TV support and automated UI tests.
-- **Tested on** a Redmi Pad Pro 5G (Android 16, HyperOS 3) and at mocked phone sizes. A real phone, 1080p screens and other brands are not verified. If you try it, please tell us on [Discord](https://discord.gg/jEbw6UYEkN) or in an [issue](https://github.com/mayank-sarathe/Mack-Web-Browser/issues/new).
+- **Tested on** a Redmi Pad Pro 5G (Android 16, HyperOS 3) and at mocked phone sizes. A real phone, 1080p screens and other brands are not verified. If you try it, please tell us on [Discord](https://discord.gg/8YBNjNqHh2) or in an [issue](https://github.com/mayank-sarathe/Mack-Web-Browser/issues/new).
 
 ---
 
@@ -365,7 +365,7 @@ Developer history and decisions are in [HANDOFF.md](HANDOFF.md).
 
 ## Community and contact
 
-- **Discord:** the Dynamic Mack community, [discord.gg/jEbw6UYEkN](https://discord.gg/jEbw6UYEkN). Help, ideas, testing on other devices and release news.
+- **Discord:** the Dynamic Mack community, [discord.gg/8YBNjNqHh2](https://discord.gg/8YBNjNqHh2). Help, ideas, testing on other devices and release news.
 - **Bugs and ideas:** [open an issue](https://github.com/mayank-sarathe/Mack-Web-Browser/issues/new), or use **About & Support** inside the browser (the red heart in the toolbar).
 - **Contributing:** fixes and ideas are welcome. Open an issue first for anything big.
 - **Developer:** see [About the developer](#about-the-developer).

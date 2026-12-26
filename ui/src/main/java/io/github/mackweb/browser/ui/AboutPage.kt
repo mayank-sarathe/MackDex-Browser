@@ -28,7 +28,7 @@ object AboutLinks {
     const val GITHUB_PROFILE = "https://github.com/mayank-sarathe"
     const val INSTAGRAM = "https://www.instagram.com/dynamic_mack"
     const val LINKEDIN = "https://www.linkedin.com/in/mayank-sarathe"
-    const val DISCORD = "https://discord.gg/jEbw6UYEkN"
+    const val DISCORD = "https://discord.gg/8YBNjNqHh2"
     /** This browser's own repository (the git remote of this project). Starring, sharing and feedback point here. */
     const val BROWSER_REPO = "https://github.com/mayank-sarathe/Mack-Web-Browser"
     const val SMART_DOCK = "https://github.com/axel358/smartdock"
