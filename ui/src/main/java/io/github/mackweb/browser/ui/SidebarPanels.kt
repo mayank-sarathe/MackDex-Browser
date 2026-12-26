@@ -147,7 +147,10 @@ class HistoryPanel(private val env: PanelEnv) : SidebarPanel {
         val bar = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(4), dp(4), 0, dp(8)) }
         bar.addView(kit.text("${list.size} ${if (list.size == 1) "page" else "pages"}", 12f, kit.mute), LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         bar.addView(kit.smallButton("Clear last hour") { val n = store.clearLastHour(); env.toast(if (n == 0) "Nothing visited in the last hour" else "Cleared $n ${if (n == 1) "page" else "pages"}"); env.sidebar().renderBody() }, LayoutParams(LayoutParams.WRAP_CONTENT, dp(34)).apply { marginEnd = dp(6) })
-        bar.addView(kit.smallButton("Clear all", danger = true) { store.clearHistory(); env.sidebar().renderBody() })
+        bar.addView(kit.smallButton("Clear all", danger = true) {
+            // Cannot be undone, so it asks first.
+            StyledDialog.show(context, kit, "Clear all history?", "All ${list.size} visited ${if (list.size == 1) "page" else "pages"} will be removed from this profile's history. This cannot be undone.", positive = "Clear all", danger = true) { store.clearHistory(); env.sidebar().renderBody() }
+        })
         body.addView(bar)
         HistoryLogic.group(list, { it.time }, System.currentTimeMillis()).forEach { (bucket, items) ->
             body.addView(kit.section(bucket.label))
@@ -254,7 +257,11 @@ class DownloadsPanel(private val env: PanelEnv, private val downloads: DownloadC
         fun add(label: String, primary: Boolean = false, danger: Boolean = false, run: () -> Unit) =
             actions.addView(kit.smallButton(label, primary = primary, danger = danger) { run(); env.sidebar().renderBody() }, LayoutParams(LayoutParams.WRAP_CONTENT, dp(34)).apply { marginStart = dp(8) })
         when (st) {
-            DownloadState.COMPLETED -> { add("Open", primary = true) { downloads.open(d.id) }; add("Share") { downloads.share(d.id) }; add("Delete", danger = true) { downloads.delete(d.id) } }
+            DownloadState.COMPLETED -> { add("Open", primary = true) { downloads.open(d.id) }; add("Share") { downloads.share(d.id) }
+                // Delete on a finished download also removes the saved file from the device, so it asks first.
+                actions.addView(kit.smallButton("Delete", danger = true) {
+                    StyledDialog.show(context, kit, "Delete this download?", "\"${d.name}\" will be removed from the list and the saved file will be deleted from your device.", positive = "Delete", danger = true) { downloads.delete(d.id); env.sidebar().renderBody() }
+                }, LayoutParams(LayoutParams.WRAP_CONTENT, dp(34)).apply { marginStart = dp(8) }) }
             DownloadState.QUEUED, DownloadState.RUNNING -> { if (http) add("Pause", primary = true) { downloads.pause(d.id) }; add("Cancel", danger = true) { downloads.cancel(d.id) } }
             DownloadState.PAUSED -> { add("Resume", primary = true) { downloads.resume(d.id) }; add("Cancel", danger = true) { downloads.cancel(d.id) } }
             DownloadState.FAILED, DownloadState.CANCELED -> { if (r.linkExpired) add("Refresh link", primary = true) { askNewLink(d.id) }; if (http) add("Retry", primary = r.linkExpired.not()) { downloads.retry(d.id) }; add("Delete", danger = true) { downloads.delete(d.id) } }

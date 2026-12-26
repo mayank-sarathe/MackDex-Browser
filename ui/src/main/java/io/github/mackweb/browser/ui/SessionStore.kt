@@ -33,6 +33,22 @@ class SessionStore(private val prefs: SharedPreferences, private val model: Tabs
     /** Index of the tab that was in front, to select after [restore]. */
     fun savedIndex(count: Int) = prefs.getInt(sk(PrefKeys.INDEX), 0).coerceIn(0, (count - 1).coerceAtLeast(0))
 
+    companion object {
+        /**
+         * Where the front tab sits among the tabs that are actually saved. [restorable] says, for every open tab in order, whether it is
+         * written to the session (Start Page and private tabs are not); [current] is the front tab's position among all of them. The saved
+         * list is shorter than the open list, so counting every tab pointed at the wrong one after a restart. When the front tab itself is
+         * not saved, the saved tab just before it is chosen.
+         */
+        fun frontIndex(restorable: List<Boolean>, current: Int): Int {
+            val saved = restorable.count { it }
+            if (saved == 0 || current < 0) return 0
+            val before = restorable.take(current).count { it }
+            val i = if (restorable.getOrElse(current) { false }) before else before - 1
+            return i.coerceIn(0, saved - 1)
+        }
+    }
+
     fun save() {
         if (profiles.isGuest) return
         val tabs = model.tabs
@@ -43,7 +59,7 @@ class SessionStore(private val prefs: SharedPreferences, private val model: Tabs
             putString(sk(PrefKeys.TGROUP_OF), tabs.filter { restorable(it) }.joinToString("\n") { model.groups.groupOf(it.id)?.toString().orEmpty() })
             putString(sk(PrefKeys.PINNED), TabFlagsCodec.encode(tabs.filter { restorable(it) }.map { model.isPinned(it) }))
             putString(sk(PrefKeys.MUTED), TabFlagsCodec.encode(tabs.filter { restorable(it) }.map { it.isMuted }))
-            putInt(sk(PrefKeys.INDEX), tabs.filter { !it.isPrivate }.indexOf(model.current).coerceAtLeast(0))
+            putInt(sk(PrefKeys.INDEX), frontIndex(tabs.map { restorable(it) }, tabs.indexOf(model.current)))
         }
     }
 }

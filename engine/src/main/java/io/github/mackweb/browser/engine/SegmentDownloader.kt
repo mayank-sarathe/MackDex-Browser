@@ -278,7 +278,7 @@ class SegmentDownloader(
         val t0 = System.currentTimeMillis()
         val c = open(url) { conn ->
             conn.setRequestProperty("Range", "bytes=$first-${reqEnd - 1}")
-            validator?.let { conn.setRequestProperty("If-Range", it) }
+            HttpHops.ifRange(validator)?.let { conn.setRequestProperty("If-Range", it) }
         }
         log("worker $index seg ${seg.id} ${first}-${reqEnd} answered ${c.responseCode} in ${System.currentTimeMillis() - t0}ms")
         try {
@@ -286,7 +286,7 @@ class SegmentDownloader(
             when {
                 code == 206 -> {
                     val start = Regex("bytes\\s+(\\d+)-").find(c.getHeaderField("Content-Range").orEmpty())?.groupValues?.get(1)?.toLongOrNull()
-                    if (start != first) { needRestart.set(true); return }
+                    if (start != first || HttpHops.changed(validator, c.getHeaderField("ETag"))) { needRestart.set(true); return }
                 }
                 code == 200 -> { needRestart.set(true); return } // asked for a range, got the whole (maybe changed) file
                 ThreadPolicy.isThrottle(code) -> {
