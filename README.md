@@ -42,6 +42,8 @@
 
 ---
 
+<p align="center"><img src="docs/readme/sec_why.webp" alt="A real browser for a big screen." width="100%"></p>
+
 ## Why Mack
 
 Most Android browsers are phone browsers stretched onto a bigger screen. Mack is built the other way round: it starts from the desktop browser you would use on a laptop and then adds a proper phone layout for portrait.
@@ -56,6 +58,8 @@ Mack is the companion of [MackDex](https://github.com/mayank-sarathe/MackDex), t
 > **Honest note.** Mack shows web pages with Android's own System WebView. It is not Chrome or Firefox and has no engine of its own, so what a page can do depends on the WebView installed on your device. That also means no browser extensions, no Chrome sync, and no passkeys or Credential Manager sign-in. The [limits section](#honest-limits) lists everything that is known not to work.
 
 ---
+
+<p align="center"><img src="docs/readme/sec_different.webp" alt="Share. Download. Block." width="100%"></p>
 
 ## What makes Mack different
 
@@ -89,6 +93,8 @@ Mack splits a download into several connections at once, so a file from a server
 - No account and nothing sent to us. YouTube changes often, so a rare ad may slip through until the filter lists update.
 
 ---
+
+<p align="center"><img src="docs/readme/sec_features.webp" alt="Everything in one browser." width="100%"></p>
 
 ## What you get
 
@@ -184,6 +190,8 @@ The full list is in the app: menu, **Help & shortcuts**.
 
 ---
 
+<p align="center"><img src="docs/readme/sec_screenshots.webp" alt="See it for yourself." width="100%"></p>
+
 ## Screenshots
 
 <table>
@@ -209,6 +217,8 @@ More pictures are in [docs/screenshots](docs/screenshots).
 
 ---
 
+<p align="center"><img src="docs/readme/sec_install.webp" alt="Up and running in a minute." width="100%"></p>
+
 ## Install
 
 You need a device with **Android 11 (API 30) or newer** and a recent **Android System WebView** (it updates through the Play Store).
@@ -225,6 +235,8 @@ Each release page shows the APK's size and SHA-256 so you can check the file. Fo
 
 ---
 
+<p align="center"><img src="docs/readme/sec_mackdex.webp" alt="Better together." width="100%"></p>
+
 ## Works with MackDex
 
 [MackDex](https://github.com/mayank-sarathe/MackDex) is an Android app that gives a phone or tablet a macOS, Windows 11, Windows 10 or ChromeOS desktop. Together they make a small laptop replacement:
@@ -237,6 +249,8 @@ Work Mode needs MackDex `1b128a7` or newer. The details are in [docs/BROWSER_IPC
 
 ---
 
+<p align="center"><img src="docs/readme/sec_privacy.webp" alt="Your data stays with you." width="100%"></p>
+
 ## Privacy
 
 - No account, no analytics and no developer server. Your history, bookmarks, tabs, downloads, permissions and cookies stay in the app's private storage.
@@ -246,6 +260,8 @@ Work Mode needs MackDex `1b128a7` or newer. The details are in [docs/BROWSER_IPC
 Read the full policy in [PRIVACY.md](PRIVACY.md).
 
 ---
+
+<p align="center"><img src="docs/readme/sec_limits.webp" alt="What does not work yet." width="100%"></p>
 
 ## Honest limits
 
@@ -260,6 +276,8 @@ Mack tells you what it cannot do instead of hiding it.
 - **Tested on** a Redmi Pad Pro 5G (Android 16, HyperOS 3) and at mocked phone sizes. A real phone, 1080p screens and other brands are not verified. If you try it, please tell us on [Discord](https://discord.gg/jEbw6UYEkN) or in an [issue](https://github.com/mayank-sarathe/Mack-Web-Browser/issues/new).
 
 ---
+
+<p align="center"><img src="docs/readme/sec_build.webp" alt="Make it yourself." width="100%"></p>
 
 ## Build from source
 
@@ -300,6 +318,8 @@ Developer history and decisions are in [HANDOFF.md](HANDOFF.md).
 
 ---
 
+<p align="center"><img src="docs/readme/sec_community.webp" alt="Come and say hello." width="100%"></p>
+
 ## Community and contact
 
 - **Discord:** the Dynamic Mack community, [discord.gg/jEbw6UYEkN](https://discord.gg/jEbw6UYEkN). Help, ideas, testing on other devices and release news.
@@ -308,6 +328,8 @@ Developer history and decisions are in [HANDOFF.md](HANDOFF.md).
 - **Developer:** see [About the developer](#about-the-developer).
 
 ---
+
+<p align="center"><img src="docs/readme/sec_support.webp" alt="One developer, one project." width="100%"></p>
 
 ## Support Mack
 
@@ -320,6 +342,8 @@ Mack is free, open source and has no ads, no account and no tracking, so there i
 - 🔔 **Follow** [Instagram](https://www.instagram.com/dynamic_mack) and [LinkedIn](https://www.linkedin.com/in/mayank-sarathe) for releases and progress.
 - **Donate.** [Sponsor me on GitHub](https://github.com/sponsors/mayank-sarathe), once or monthly, or [donate in India with Razorpay](https://razorpay.me/@mayanksarathe5518) by UPI or card. It is always optional and never unlocks anything. The Sponsor button inside Mack (About & Support) is in the source now and appears in the next release.
 
+
+<p align="center"><img src="docs/readme/sec_about.webp" alt="Who made Mack." width="100%"></p>
 
 ## About the developer
 
@@ -339,6 +363,8 @@ Mack Web Browser and its companion [MackDex](https://github.com/mayank-sarathe/M
 </table>
 
 If you use Mack in a video, a post or a project, a mention of **Mayank Sarathe (Dynamic_Mack)** and a link back to this page is the credit that helps most.
+
+<p align="center"><img src="docs/readme/sec_credits.webp" alt="Built on open source." width="100%"></p>
 
 ## Credits and licence
 
