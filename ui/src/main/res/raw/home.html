@@ -380,7 +380,7 @@
     var jt=document.getElementById('jtog'); jt.className=on?'on':''; jt.onclick=function(){ b&&b.postMessage('projects:'+(on?'hide':'show')) }; }
   // The panels are built from the list the app hands over (already validated natively). Every string goes in as text, never as HTML,
   // and a link is only used when it points at the developer's GitHub account.
-  var PJ_OK=/^https:\/\/github\.com\/mayank-sarathe(\/[A-Za-z0-9._~%-]+)*\/?(#[A-Za-z0-9._~%-]*)?$/;
+  var PJ_OK=/^https:\/\/github\.com\/mayank-sarathe(\/(?!\.{1,2}(?:[\/#]|$))[A-Za-z0-9._~-]+)*\/?(#[A-Za-z0-9._~-]*)?$/;
   function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e }
   // "Learn more": the whole entry in a sidebar on this page (every point, the note, every link), with the other projects one tap away.
   var PJ=[];

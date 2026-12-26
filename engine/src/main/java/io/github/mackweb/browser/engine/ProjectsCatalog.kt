@@ -22,7 +22,8 @@ object ProjectsCatalog {
     val KNOWN_ART = setOf("mackdex", "visionpath")
     private val ACCENTS = setOf("blue", "coral")
     /** Links may only go to the developer's own public GitHub pages. */
-    private val LINK = Regex("^https://github\\.com/mayank-sarathe(/[A-Za-z0-9._~%-]+)*/?(#[A-Za-z0-9._~%-]*)?$")
+    // No `%` and no `.` / `..` path segments: `mayank-sarathe/../someone-else/x` is read by a browser as someone else's page.
+    private val LINK = Regex("^https://github\\.com/mayank-sarathe(/(?!\\.{1,2}(?:[/#]|$))[A-Za-z0-9._~-]+)*/?(#[A-Za-z0-9._~-]*)?$")
     private val ID = Regex("^[a-z0-9][a-z0-9-]{0,31}$")
 
     class Link(val label: String, val url: String)

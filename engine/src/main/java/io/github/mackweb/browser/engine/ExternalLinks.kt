@@ -27,8 +27,10 @@ object ExternalLinks {
             // intent://host/path#Intent;scheme=...;package=...;S.browser_fallback_url=https%3A%2F%2F...;end
             if (!url.contains("#Intent;")) return null
             val fb = FALLBACK.find(url)?.groupValues?.get(1)?.let { try { java.net.URLDecoder.decode(it, "UTF-8") } catch (_: Exception) { null } }?.takeIf { UrlPolicy.isNavigable(it) }
-            val inner = Regex(";scheme=([a-zA-Z][a-zA-Z0-9+.-]*)").find(url)?.groupValues?.get(1)?.lowercase()
-            if (inner != null && inner in REFUSED && inner != "http" && inner != "https") return null   // an intent: wrapper around file:, content: ...
+            // Android uses the LAST `scheme=` when it parses the intent, so the wording and the refusal must look at every one.
+            val schemes = Regex(";scheme=([a-zA-Z][a-zA-Z0-9+.-]*)").findAll(url).map { it.groupValues[1].lowercase() }.toList()
+            if (schemes.any { it in REFUSED && it != "http" && it != "https" }) return null   // an intent: wrapper around file:, content: ...
+            val inner = schemes.lastOrNull()
             return Link(url, scheme, WORDS[inner] ?: "another app", fb)
         }
         return Link(url, scheme, WORDS[scheme] ?: "another app", null)
@@ -39,4 +41,15 @@ object ExternalLinks {
      * arrived as a redirect of a navigation (a payment page that answers with `upi:`). A frame, an ad or a timer cannot.
      */
     fun mayAsk(mainFrame: Boolean, gesture: Boolean, redirect: Boolean): Boolean = mainFrame && (gesture || redirect)
+
+    /**
+     * Stops a page asking again and again. A redirect needs no tap, so a script could raise the question in a loop; after the user says
+     * no (or after any question) the same tab stays quiet for [QUIET_MS].
+     */
+    class Throttle(private val clock: () -> Long = System::currentTimeMillis) {
+        private val quietUntil = HashMap<Int, Long>()
+        fun mayAsk(tabId: Int): Boolean = clock() >= (quietUntil[tabId] ?: 0L)
+        fun asked(tabId: Int) { quietUntil[tabId] = clock() + QUIET_MS; if (quietUntil.size > 64) quietUntil.entries.removeAll { it.value < clock() } }
+        companion object { const val QUIET_MS = 8_000L }
+    }
 }

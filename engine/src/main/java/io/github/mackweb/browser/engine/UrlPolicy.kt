@@ -16,30 +16,37 @@ object UrlPolicy {
     private val LOCALHOST = Regex("^localhost(:\\d{1,5})?([/?#]\\S*)?$", RegexOption.IGNORE_CASE)
 
     private val SCHEME = Regex("^([a-zA-Z][a-zA-Z0-9+.-]*):")
-    private val WEB_HOST = Regex("^https?://(?:[^/?#@]*@)?(\\[[^\\]]*\\]|[^/?#:]*)", RegexOption.IGNORE_CASE)
+    // Chromium treats a backslash like a slash in http(s) addresses, so it ends the authority here too: otherwise
+    // `http://shown.example\@other.example/` would be read as host `other.example` by this code and `shown.example` by the WebView.
+    private val WEB_HOST = Regex("^https?://(?:[^/\\\\?#@]*@)?(\\[[^\\]]*\\]|[^/\\\\?#:]*)", RegexOption.IGNORE_CASE)
+    /** The only shape of web address the browser loads: scheme, exactly `://`, then a host character. */
+    private val WEB_FORM = Regex("^https?://[^/\\\\?#\\s]", RegexOption.IGNORE_CASE)
+    private val LOOPBACK_V4 = Regex("^127(\\.\\d{1,3}){3}$")
 
     /** The lower-case scheme of [url], or null. Tolerant on purpose: `java.net.URI` throws on `|`, `{}`, `^` or a bad `%`, which real pages use. */
-    fun schemeOf(url: String): String? = SCHEME.find(url.trimStart())?.groupValues?.get(1)?.lowercase()
+    fun schemeOf(url: String): String? = SCHEME.find(url)?.groupValues?.get(1)?.lowercase()
 
     /** The host of an http(s) address without strict parsing (see [schemeOf]); null for anything else. */
-    fun webHostOf(url: String): String? = WEB_HOST.find(url.trimStart())?.groupValues?.get(1)?.takeIf { it.isNotEmpty() }
+    fun webHostOf(url: String): String? = WEB_HOST.find(url)?.groupValues?.get(1)?.takeIf { it.isNotEmpty() }
 
     /** Only web pages (and about:blank) may be loaded. Everything else (intent:, file:, javascript: ...) is refused. */
     fun isNavigable(url: String): Boolean {
         if (url == BLANK || url == BLANK_PAGE) return true
-        val scheme = schemeOf(url)
-        return scheme == "https" || scheme == "http"
+        // Tolerant about what a path may contain, strict about the front: `http:/host`, `http:\\host`, a leading space or a control
+        // character are all "fixed up" by Chromium into a real address, which would let them slip past the https upgrade below.
+        if (url.any { it < ' ' || it == '\u007f' }) return false
+        return WEB_FORM.containsMatchIn(url)
     }
 
     /** Hosts the user chose to open over plain http ("Try HTTP" on the error page), for this run of the app only. Never saved. */
     private val httpChosen: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
-    fun rememberHttpChoice(url: String) { webHostOf(url)?.lowercase()?.let { if (url.trimStart().startsWith("http://", true)) httpChosen += it } }
+    fun rememberHttpChoice(url: String) { webHostOf(url)?.lowercase()?.let { if (url.startsWith("http://", true)) httpChosen += it } }
     fun choseHttp(host: String): Boolean = host.lowercase() in httpChosen
     fun forgetHttpChoices() = httpChosen.clear()
 
     /** Loopback only. LAN addresses are not exempt: they get https like everything else (error page offers an escape). */
     fun isLoopback(host: String): Boolean =
-        host.equals("localhost", true) || host.endsWith(".localhost", true) || host == "::1" || host == "[::1]" || host.startsWith("127.")
+        host.equals("localhost", true) || host.endsWith(".localhost", true) || host == "::1" || host == "[::1]" || LOOPBACK_V4.matches(host)   // not startsWith("127."): 127.example.com is not loopback
 
     /** Plain http becomes https, except for loopback. Anything else is returned unchanged. */
     fun upgradeToHttps(url: String): String {
