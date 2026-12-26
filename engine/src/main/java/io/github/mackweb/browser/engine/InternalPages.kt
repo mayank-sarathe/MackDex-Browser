@@ -84,12 +84,14 @@ object TabLimit {
  */
 object PageRoutes {
     private val settingsSections = setOf("privacy", "appearance", "downloads", "profiles", "search", "permissions", "passwords", "reset", "about")
+    /** The tabs of About & Support a Start Page may open directly (`page:about:projects`). */
+    private val aboutTabs = setOf("about", "projects", "support", "contact", "credits")
 
     fun parse(message: String): Pair<InternalPage, String?>? {
         if (!message.startsWith("page:")) return null
         val parts = message.removePrefix("page:").trim().lowercase().split(':')
         val page = InternalPage.entries.firstOrNull { it.host == parts[0] } ?: return null
-        val section = parts.getOrNull(1)?.takeIf { page == InternalPage.SETTINGS && it in settingsSections }
+        val section = parts.getOrNull(1)?.takeIf { (page == InternalPage.SETTINGS && it in settingsSections) || (page == InternalPage.ABOUT && it in aboutTabs) }
         return page to section
     }
 }

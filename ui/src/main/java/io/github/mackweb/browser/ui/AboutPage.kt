@@ -34,6 +34,10 @@ object AboutLinks {
     const val SMART_DOCK = "https://github.com/axel358/smartdock"
     const val GPL3 = "https://www.gnu.org/licenses/gpl-3.0.html"
     /** Set to a donation page (GitHub Sponsors, Buy Me a Coffee, Ko-fi, a UPI link) to show the Sponsor row. Empty means hidden. */
+    const val MACKDEX_REPO = "https://github.com/mayank-sarathe/MackDex"
+    const val MACKDEX_RELEASES = "https://github.com/mayank-sarathe/MackDex/releases"
+    /** VisionPath's public page. The source repository is private, so links go to the showcase only. */
+    const val VISIONPATH_SHOWCASE = "https://github.com/mayank-sarathe/VisionPath-Showcase"
     const val DONATE_URL = "https://github.com/sponsors/mayank-sarathe"
 }
 
@@ -48,7 +52,7 @@ interface AboutHost {
 
 /** About, Support, Contact and Credits in one full-page overlay, in the same card language as MackDex's own About and Support screens. */
 class AboutPage(private val context: Context, private var kit: Kit, private val host: AboutHost) {
-    enum class Tab(val label: String) { ABOUT("About"), SUPPORT("Support"), CONTACT("Contact"), CREDITS("Credits") }
+    enum class Tab(val label: String) { ABOUT("About"), PROJECTS("Projects"), SUPPORT("Support"), CONTACT("Contact"), CREDITS("Credits") }
 
     val root = FrameLayout(context).apply { visibility = View.GONE; isClickable = true }
     val isOpen get() = root.visibility == View.VISIBLE
@@ -104,7 +108,7 @@ class AboutPage(private val context: Context, private var kit: Kit, private val 
     private fun renderContent() {
         val c = content ?: return
         c.removeAllViews()
-        when (tab) { Tab.ABOUT -> about(c); Tab.SUPPORT -> support(c); Tab.CONTACT -> contact(c); Tab.CREDITS -> credits(c) }
+        when (tab) { Tab.ABOUT -> about(c); Tab.PROJECTS -> projects(c); Tab.SUPPORT -> support(c); Tab.CONTACT -> contact(c); Tab.CREDITS -> credits(c) }
     }
 
     // ---- building blocks ----
@@ -171,6 +175,63 @@ class AboutPage(private val context: Context, private var kit: Kit, private val 
             linkRow(R.drawable.ic_github, Brand.GITHUB, "GitHub", "@mayank-sarathe") { open(AboutLinks.GITHUB_PROFILE) },
             linkRow(R.drawable.ic_instagram, Brand.INSTAGRAM, "Instagram", "@dynamic_mack") { open(AboutLinks.INSTAGRAM) },
             linkRow(R.drawable.ic_linkedin, Brand.LINKEDIN, "LinkedIn", "Mayank Sarathe") { open(AboutLinks.LINKEDIN) },
+        ))
+    }
+
+    /** One project: its drawing, name, status tag, what it is, what it does, an optional honest note, and where to go. */
+    private fun project(c: LinearLayout, art: Int, name: String, tag: String, tagColor: Int, headline: String, body: String, points: List<String>, note: String?, vararg links: View) {
+        val card = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(14), dp(14), dp(6)); background = kit.shape(kit.surfaceCard, kit.radius, kit.line) }
+        card.addView(ImageView(context).apply {
+            setImageResource(art); scaleType = ImageView.ScaleType.FIT_CENTER; adjustViewBounds = true; contentDescription = "$name illustration"
+            outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, dp(14).toFloat()) } }
+            clipToOutline = true
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val head = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(2), dp(14), 0, 0) }
+        head.addView(kit.text(name, 22f, kit.ink, true))
+        head.addView(kit.text(tag.uppercase(), 10.5f, tagColor, true).apply { letterSpacing = .06f; setPadding(dp(8), dp(3), dp(8), dp(3)); background = kit.shape((tagColor and 0x00FFFFFF) or 0x26000000, dp(20)) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(10) })
+        card.addView(head)
+        card.addView(kit.text(headline, 15f, kit.ink, true).apply { setPadding(dp(2), dp(6), 0, 0) })
+        card.addView(kit.text(body, 13.5f, kit.mute).apply { setPadding(dp(2), dp(6), 0, dp(4)) })
+        points.forEach { p -> card.addView(kit.text("•  $p", 13.5f, kit.ink).apply { setPadding(dp(2), dp(6), 0, 0) }) }
+        note?.let { card.addView(kit.text(it, 12.5f, kit.ink).apply { setPadding(dp(10), dp(8), dp(10), dp(8)); background = kit.shape((kit.heart and 0x00FFFFFF) or 0x1F000000, dp(10)) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) }) }
+        card.addView(View(context), LinearLayout.LayoutParams(1, dp(8)))
+        links.forEachIndexed { i, r -> if (i > 0) card.addView(kit.hairline(64)); card.addView(r) }
+        c.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+    }
+
+    private fun projects(c: LinearLayout) {
+        val blue = kit.accent; val coral = kit.heart
+        c.addView(kit.text("More from Dynamic Mack", 22f, kit.ink, true).apply { setPadding(dp(2), dp(14), 0, 0) })
+        c.addView(kit.text("Mack Web Browser is one of three projects by the same developer, Mayank Sarathe. Here are the other two. These are his own projects, not paid ads, and nothing is loaded until you open a link.", 13.5f, kit.mute).apply { setPadding(dp(2), dp(6), 0, 0) })
+        project(c, R.drawable.proj_mackdex, "MackDex", "Free · open source", blue,
+            "Turn your Android phone or tablet into a desktop computer.",
+            "Add a keyboard, a mouse and a screen, and your Android apps open in windows on a real desktop. It is the app Mack was first built for.",
+            listOf(
+                "Four familiar desktops in one app: macOS, Windows 11, Windows 10 and ChromeOS.",
+                "No root, no Shizuku and no PC needed. It pairs once with Wireless debugging and runs its own helper.",
+                "A built-in terminal, a dock or taskbar, a launcher and keyboard shortcuts.",
+                "Works with Mack: launched from MackDex, Mack takes on the same look, and Work Mode lets Mack share your screen in a web meeting.",
+                "Needs Android 11 or newer. No account, no analytics, no server.",
+            ), null,
+            linkRow(R.drawable.ic_github, Brand.GITHUB, "MackDex on GitHub", "Screenshots, the install guide and the source") { open(AboutLinks.MACKDEX_REPO) },
+            linkRow(R.drawable.ic_star_small, Brand.STAR, "Download MackDex", "The APK is on the Releases page") { open(AboutLinks.MACKDEX_RELEASES) })
+        project(c, R.drawable.proj_visionpath, "VisionPath", "Prototype · in development", coral,
+            "A low-cost smart white cane that senses ahead at head, knee and ground level.",
+            "A cane feels only what its tip touches. VisionPath adds sensors to an ordinary white cane and tells the hand what is ahead with a different vibration rhythm for each level.",
+            listOf(
+                "One small ESP32 board, three distance sensors and a water probe at the tip.",
+                "Vibration alerts tuned for crowded streets, with a Street mode.",
+                "A phone app, VisionPath Link, over an encrypted Bluetooth link, with a view for the cane user and one for a caregiver.",
+                "Built as an MCA Semester III project in the joint programme of IIT Patna and IIIT Ranchi.",
+            ),
+            "Honest status: VisionPath is a student prototype, not a product or a medical device. It has not been tested with blind or low-vision people yet, and it does not detect drops such as steps down, kerbs and holes. It supports a white cane and mobility training and never replaces them.",
+            linkRow(R.drawable.ic_github, Brand.GITHUB, "VisionPath showcase", "Pictures, test results and where it stands today") { open(AboutLinks.VISIONPATH_SHOWCASE) })
+        c.addView(label("The developer"))
+        c.addView(group(
+            kit.row(badge(R.drawable.ic_heart_small, Brand.HEART), "Support the work", "Star, share or sponsor. Always optional.", kit.icon("chevron", kit.faint, 16)) { tab = Tab.SUPPORT; build() }.apply { minimumHeight = dp(60) },
+            linkRow(R.drawable.ic_github, Brand.GITHUB, "Mayank Sarathe on GitHub", "@mayank-sarathe") { open(AboutLinks.GITHUB_PROFILE) },
         ))
     }
 

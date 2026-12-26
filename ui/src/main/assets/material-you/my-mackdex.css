@@ -566,3 +566,11 @@ body .mdx-ico { background-color: var(--mdx-surface); }
     #analogClock, #digitalClock { width: 300px !important; height: 300px !important; zoom: calc(150px / 300px); }
     .rightDiv #searchbar { margin-top: 12px !important; }
 }
+
+/* ---- "More from Dynamic Mack" button: sits right after the To-Do icon (top left), mirroring Bookmarks + Apps on the right ---- */
+.mdxProjectsCont { position: fixed; display: inline-block; margin: 10px; top: var(--gap); inset-inline-start: calc(var(--gap) + 52px); background: transparent; border: none; cursor: pointer; z-index: 2; line-height: 0; }
+.mdxProjectsCont:hover .tooltip-text { visibility: visible; opacity: 1; }
+.mdxProjectsCont:focus-visible { outline: 2px solid var(--darkColor-blue); outline-offset: 3px; border-radius: 25%; }
+.mdxProjectsCont { zoom: calc(1 + (var(--my-tile) - 48px) / 120px); }
+body.mdx-no-projects .mdxProjectsCont, body.mdx-no-projects #mdxUtil .mdx-util-proj { display: none !important; }
+@media screen and (max-width: 500px) { .mdxProjectsCont { display: none !important; } }
