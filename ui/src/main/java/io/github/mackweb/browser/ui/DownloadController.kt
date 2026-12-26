@@ -35,6 +35,37 @@ class DownloadController(
     private val saver: MediaSaver, private val dlPrefs: DownloadPrefs,
 ) {
     init { DownloadHub.controller = this }
+    /** Downloads this controller stopped because the network went away or became metered; they continue by themselves when it is back. */
+    private val heldByNetwork: MutableSet<Long> = ConcurrentHashMap.newKeySet()
+    private val netWatch = object : android.net.ConnectivityManager.NetworkCallback() {
+        private fun changed() { if (DownloadHub.controller === this@DownloadController) signals.ui.post { networkChanged() } else stop() }
+        fun stop() { runCatching { context.getSystemService(android.net.ConnectivityManager::class.java)?.unregisterNetworkCallback(this) } }
+        override fun onAvailable(network: android.net.Network) = changed()
+        override fun onLost(network: android.net.Network) = changed()
+        override fun onCapabilitiesChanged(network: android.net.Network, caps: android.net.NetworkCapabilities) = changed()
+    }
+    init { runCatching { context.getSystemService(android.net.ConnectivityManager::class.java)?.registerDefaultNetworkCallback(netWatch) } }
+
+    private fun isOnline(): Boolean {
+        val cm = context.getSystemService(android.net.ConnectivityManager::class.java) ?: return true
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork ?: return false) ?: return false
+        return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
+    /** The network changed: stop what may not run on it ("Wi-Fi only" on mobile data, or no network), continue what was waiting for it. */
+    private fun networkChanged() {
+        val online = isOnline(); val wifi = onWifi()
+        if (io.github.mackweb.browser.engine.DownloadNetworkRules.mustHold(dlPrefs.wifiOnly, online, wifi)) {
+            if (!online) return   // jobs fail by themselves when the connection is gone; onJobEnd turns that into "Waiting for network"
+            val why = io.github.mackweb.browser.engine.DownloadNetworkRules.reason(dlPrefs.wifiOnly, online)
+            live.filter { it.value.job != null && !it.value.blob }.keys.forEach { id -> pause(id); heldByNetwork += id; update(id) { it.copy(error = why) } }
+            signals.renderPanel()
+        } else {
+            val ids = heldByNetwork.toList(); heldByNetwork.clear()
+            ids.forEach { id -> if (find(id) != null) run(id) }
+            if (ids.isNotEmpty()) signals.renderPanel()
+        }
+    }
     /** The "Choose where to download" dialog and the floating "Downloading file..." pill; set by the composition root. */
     var prompt: DownloadPrompt? = null
     var flyout: DownloadsFlyout? = null
@@ -162,8 +193,10 @@ class DownloadController(
         dlPrefs.setTargetOf(d.id, to); flyout?.onDownloadStarted()
         val lv = Live(if (tab.isPrivate) null else store()); lv.saving = true; live[d.id] = lv; put(d, lv.store)
         pool.execute {
-            val p = saver.saveDownload(data.bytes, name, data.mime, dlPrefs.targetOf(d.id))
-            ui.post { finishSaved(d.id, p.uri?.toString(), if (p.uri == null) "Android would not save the file" else null, p.fellBack) }
+            try {
+                val p = saver.saveDownload(data.bytes, name, data.mime, dlPrefs.targetOf(d.id))
+                ui.post { finishSaved(d.id, p.uri?.toString(), if (p.uri == null) "Android would not save the file" else null, p.fellBack) }
+            } catch (t: Throwable) { android.util.Log.w("MdxDl", "save failed: $t"); ui.post { finishSaved(d.id, null, "Could not save the file") } }
         }
     }
 
@@ -199,6 +232,7 @@ class DownloadController(
         if (lv.job != null) { lv.resumeWanted = true; return }
         if (dlPrefs.wifiOnly && !onWifi()) {
             toast("Waiting for Wi-Fi (Settings > Downloads > Wi-Fi only)")
+            heldByNetwork += id   // continues by itself when Wi-Fi is back
             update(id) { it.copy(state = DownloadState.PAUSED.name, error = "Waiting for Wi-Fi") }; signals.renderPanel(); return
         }
         if (runningCount() >= dlPrefs.maxConcurrent) {
@@ -236,9 +270,13 @@ class DownloadController(
         val progress = { done: Long, total: Long -> track(id, done, total) }
         val origin = runCatching { val u = java.net.URI(d.url); "${u.scheme}://${u.host}/" }.getOrNull()
         val job: DownloadJob = if (segmented) SegmentDownloader(d.url, part, plan, d.ua, referers[id] ?: origin, cookies, progress, threads.coerceAtLeast(2).let { if (dlPrefs.threads == 1) 1 else it }, backoff, d.etag, d.total, log = { android.util.Log.i("MdxDl", it) })
-        else HttpDownloadJob(d.url, part, d.ua, cookies, progress, d.etag, d.total)
+        else HttpDownloadJob(d.url, part, d.ua, cookies, progress, d.etag, d.total, referers[id] ?: origin)
         lv.job = job
-        pool.execute { val r = job.run(); ui.post { onJobEnd(id, job, r) } }
+        pool.execute {
+            // run() reports network trouble as a FAILED result; anything else it throws must also end as a failed row, not a dead app
+            val r = try { job.run() } catch (t: Throwable) { android.util.Log.w("MdxDl", "job died: $t"); HttpDownloadJob.Result(HttpDownloadJob.Outcome.FAILED, "Download failed") }
+            ui.post { onJobEnd(id, job, r) }
+        }
     }
 
     /** Starts waiting downloads while there is room. */
@@ -253,7 +291,9 @@ class DownloadController(
     }
 
     private fun onJobEnd(id: Long, job: DownloadJob, r: HttpDownloadJob.Result) {
-        val lv = live[id] ?: return; lv.job = null; lv.speed = 0.0
+        // The row was deleted while its job ran: there is nothing to update, but a queued download may now start.
+        val lv = live[id] ?: run { startNext(); signals.renderPanel(); return }
+        lv.job = null; lv.speed = 0.0
         val part = partOf(id)
         when (r.outcome) {
             HttpDownloadJob.Outcome.PAUSED -> {
@@ -261,7 +301,9 @@ class DownloadController(
                 if (lv.resumeWanted) { lv.resumeWanted = false; run(id) }
             }
             HttpDownloadJob.Outcome.CANCELED -> { part.delete(); planOf(id).delete(); update(id) { it.copy(state = DownloadState.CANCELED.name, done = 0) }; live.remove(id) }
-            HttpDownloadJob.Outcome.FAILED -> update(id) { it.copy(state = DownloadState.FAILED.name, error = r.message, done = lv.done, total = job.total, etag = job.validator) }
+            // The connection dropped: that is a wait, not a failure. The bytes are kept and it continues when the network is back.
+            HttpDownloadJob.Outcome.FAILED -> if (!isOnline()) { heldByNetwork += id; update(id) { it.copy(state = DownloadState.PAUSED.name, error = "Waiting for network", done = lv.done, total = job.total, etag = job.validator) } }
+                else update(id) { it.copy(state = DownloadState.FAILED.name, error = r.message, done = lv.done, total = job.total, etag = job.validator) }
             HttpDownloadJob.Outcome.COMPLETED -> { update(id) { it.copy(done = part.length(), total = part.length(), etag = job.validator) }; saveFromPart(id) }
         }
         startNext()
@@ -312,13 +354,21 @@ class DownloadController(
 
     private fun saveFromPart(id: Long) {
         val d = find(id) ?: return; val part = partOf(id)
+        // A blob download has no job to stop, so it can finish after Cancel deleted its part file: there is nothing to save then.
+        if (d.state == DownloadState.CANCELED.name || !part.exists()) { live.remove(id); signals.renderPanel(); return }
         live[id]?.saving = true; signals.renderPanel()
         pool.execute {
-            val t0 = System.currentTimeMillis(); val len = part.length()
-            val p = saver.saveDownload(part, d.name, d.mime, dlPrefs.targetOf(id))
-            android.util.Log.i("MdxDl", "published ${len} bytes in ${System.currentTimeMillis() - t0} ms")
-            if (p.uri != null) part.delete()
-            ui.post { finishSaved(id, p.uri?.toString(), if (p.uri == null) "Android would not save the file" else null, p.fellBack) }
+            // Anything thrown here (file gone, provider refused, storage full) must end as a failed row, never as a dead app.
+            try {
+                val t0 = System.currentTimeMillis(); val len = part.length()
+                val p = saver.saveDownload(part, d.name, d.mime, dlPrefs.targetOf(id))
+                android.util.Log.i("MdxDl", "published ${len} bytes in ${System.currentTimeMillis() - t0} ms")
+                if (p.uri != null) part.delete()
+                ui.post { finishSaved(id, p.uri?.toString(), if (p.uri == null) "Android would not save the file" else null, p.fellBack) }
+            } catch (t: Throwable) {
+                android.util.Log.w("MdxDl", "save failed: $t")
+                ui.post { finishSaved(id, null, "Could not save the file") }
+            }
         }
     }
 
@@ -339,11 +389,11 @@ class DownloadController(
 
     // ---- controls ----
 
-    fun pause(id: Long) { waiting.remove(id); live[id]?.job?.pause(); update(id) { it.copy(state = DownloadState.PAUSED.name) }; live[id]?.speed = 0.0 }
+    fun pause(id: Long) { heldByNetwork.remove(id); waiting.remove(id); live[id]?.job?.pause(); update(id) { it.copy(state = DownloadState.PAUSED.name) }; live[id]?.speed = 0.0 }
     fun resume(id: Long) { val d = find(id) ?: return; if (d.kind == "http") run(id) }
     fun cancel(id: Long) {
         val lv = live[id]
-        waiting.remove(id)
+        heldByNetwork.remove(id); waiting.remove(id)
         if (lv?.job != null) lv.job?.cancel() else { partOf(id).delete(); planOf(id).delete(); live.remove(id); update(id) { it.copy(state = DownloadState.CANCELED.name, done = 0) } }
     }
     fun retry(id: Long) {
@@ -357,7 +407,7 @@ class DownloadController(
     /** Removes the entry. For a finished download this also deletes the saved file; for a running one it stops it first. */
     fun delete(id: Long) {
         val d = find(id) ?: return
-        waiting.remove(id); live[id]?.job?.cancel(); live.remove(id); partOf(id).delete(); planOf(id).delete()
+        heldByNetwork.remove(id); waiting.remove(id); live[id]?.job?.cancel(); live.remove(id); partOf(id).delete(); planOf(id).delete()
         if (d.state == DownloadState.COMPLETED.name) saver.delete(d.uri)
         dlPrefs.forgetTarget(id)
         if (d.priv) privateRows.removeAll { it.id == id } else store().removeDownload(id)
@@ -371,7 +421,7 @@ class DownloadController(
         var n = 0
         rows().filter { io.github.mackweb.browser.engine.DownloadClear.removes(it.state, all) }.forEach { r ->
             val d = r.d; val id = d.id
-            waiting.remove(id); live[id]?.job?.cancel(); live.remove(id); partOf(id).delete(); planOf(id).delete()
+            heldByNetwork.remove(id); waiting.remove(id); live[id]?.job?.cancel(); live.remove(id); partOf(id).delete(); planOf(id).delete()
             if (deleteFiles && d.state == DownloadState.COMPLETED.name) saver.delete(d.uri)
             dlPrefs.forgetTarget(id)
             if (d.priv) privateRows.removeAll { it.id == id } else store().removeDownload(id)

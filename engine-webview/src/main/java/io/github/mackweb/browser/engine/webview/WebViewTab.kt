@@ -101,6 +101,7 @@ internal class WebViewTab(
     override fun tryHttp() {
         val u = issue?.httpUrl ?: return
         downgradeOffer = null
+        UrlPolicy.rememberHttpChoice(u)
         webView.loadUrl(u)
     }
     override fun revokeSslException() {
@@ -417,7 +418,7 @@ internal class WebViewTab(
 
     private fun openDowngrade(link: String) {
         val wanted = try { java.net.URLDecoder.decode(link.substring(DOWNGRADE_SCHEME.length + 1), "UTF-8") } catch (_: Exception) { return }
-        if (wanted == downgradeOffer && UrlPolicy.isNavigable(wanted)) { downgradeOffer = null; webView.loadUrl(wanted) }
+        if (wanted == downgradeOffer && UrlPolicy.isNavigable(wanted)) { downgradeOffer = null; UrlPolicy.rememberHttpChoice(wanted); webView.loadUrl(wanted) }
     }
 
     private var crashedUrl: String? = null
@@ -541,7 +542,13 @@ internal class WebViewTab(
             val target = request.url.toString()
             if (target.startsWith("$DOWNGRADE_SCHEME:", true)) { openDowngrade(target); return true }
             if (target.startsWith("${io.github.mackweb.browser.engine.CrashRecovery.EXTERNAL_SCHEME}:", true)) { openExternal(target); return true }
-            if (!UrlPolicy.isNavigable(target)) return true // refuse intent:, market:, file: ... (nothing leaves the browser)
+            if (!UrlPolicy.isNavigable(target)) {
+                // Not a web address. file:, javascript:, content: ... are refused outright. A link another app handles (tel:, upi:, intent: ...)
+                // is offered to the user, who must say yes before anything leaves the browser; frames and scripts cannot raise the question.
+                if (io.github.mackweb.browser.engine.ExternalLinks.mayAsk(request.isForMainFrame, request.hasGesture(), request.isRedirect))
+                    io.github.mackweb.browser.engine.ExternalLinks.parse(target)?.let { link -> view.post { listener.onExternalLink(this@WebViewTab, link) } }
+                return true
+            }
             if (request.isForMainFrame) {
                 val clean = UrlPolicy.upgradeToHttps(filter.rewriteNavigation(target))
                 if (clean != target) { view.post { loadUrl(target) }; return true }

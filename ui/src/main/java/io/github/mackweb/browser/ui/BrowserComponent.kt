@@ -190,11 +190,15 @@ class BrowserComponent(
     init { layoutPrefs.onChange = { newTab.pushAll(model.tabs) } }
     init {
         var queued = false
+        // Shields calls this from WebView's network thread. The tab list and the history belong to the main thread: reading them from
+        // here while a tab opens or closes can throw ConcurrentModificationException and take the app down, so the work is posted over.
         shields.onBlocked = { tabId, blockedHost ->
-            val tab = model.byId(tabId)
-            if (tab != null && !tab.isPrivate && !profiles.isGuest) {
-                shieldsHistory.record(blockedHost)
-                if (!queued) { queued = true; signals.ui.postDelayed({ queued = false; shieldsHistory.flush(); newTab.pushAll(model.tabs) }, 1500) }
+            signals.ui.post {
+                val tab = model.byId(tabId)
+                if (tab != null && !tab.isPrivate && !profiles.isGuest) {
+                    shieldsHistory.record(blockedHost)
+                    if (!queued) { queued = true; signals.ui.postDelayed({ queued = false; shieldsHistory.flush(); newTab.pushAll(model.tabs) }, 1500) }
+                }
             }
         }
     }

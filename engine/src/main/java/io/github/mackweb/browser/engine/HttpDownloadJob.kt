@@ -15,6 +15,35 @@ enum class DownloadState { QUEUED, RUNNING, PAUSED, COMPLETED, FAILED, CANCELED;
     val isFinished get() = this == COMPLETED || this == CANCELED
 }
 
+/** Opening download connections and following redirects by hand, for web addresses only. */
+object HttpHops {
+    /**
+     * An HTTP(S) connection to [address]. Anything else (`ftp:`, `file:`, `jar:` ...) is an [IOException], which every download path
+     * already reports as a failed download; a plain cast would throw ClassCastException on a worker thread and take the app down.
+     */
+    fun open(address: String): HttpURLConnection {
+        val u = URL(address)
+        if (!u.protocol.equals("http", true) && !u.protocol.equals("https", true)) throw IOException("The server redirected to a ${u.protocol}: address, which cannot be downloaded")
+        return u.openConnection() as? HttpURLConnection ?: throw IOException("Not a web address")
+    }
+    /**
+     * The validator to send as `If-Range`, or null. A weak ETag (`W/"..."`) is not allowed there: strict servers answer 200 with the whole
+     * file, which looked like "the file changed" and threw the partial download away. Without If-Range the range is still honoured.
+     */
+    fun ifRange(validator: String?): String? = validator?.takeUnless { it.trimStart().startsWith("W/", ignoreCase = true) }
+
+    /** True when a ranged answer carries a different ETag than the one the partial file was started with (checked by hand for weak ETags). */
+    fun changed(validator: String?, answerEtag: String?): Boolean =
+        validator != null && answerEtag != null && validator.trimStart().startsWith("W/", true) && answerEtag.trim() != validator.trim()
+
+    /** The address a `Location` header points to, resolved against [current]; an [IOException] when it leaves http/https. */
+    fun next(current: String, location: String): String {
+        val u = URL(URL(current), location)
+        if (!u.protocol.equals("http", true) && !u.protocol.equals("https", true)) throw IOException("The server redirected to a ${u.protocol}: address, which cannot be downloaded")
+        return u.toString()
+    }
+}
+
 /** What to do with the bytes after asking a server for `Range: bytes=<offset>-`. */
 sealed class RangePlan {
     /** Append to the partial file, [total] is the full size (-1 unknown). */
@@ -56,6 +85,8 @@ class HttpDownloadJob(
     private val url: String, private val part: File, private val userAgent: String?,
     private val cookies: (String) -> String?, private val onProgress: (done: Long, total: Long) -> Unit,
     override var validator: String? = null, override var total: Long = -1L,
+    /** Sent on every hop, as the segmented downloader does: hosts that check hot-linking refuse a download without it. */
+    private val referer: String? = null,
 ) : DownloadJob {
     enum class Outcome { COMPLETED, PAUSED, CANCELED, FAILED }
     class Result(val outcome: Outcome, val message: String = "", val restarted: Boolean = false)
@@ -70,16 +101,17 @@ class HttpDownloadJob(
         var current = url
         try {
             repeat(MAX_REDIRECTS + 1) {
-                val conn = (URL(current).openConnection() as HttpURLConnection)
+                val conn = HttpHops.open(current)
                 try {
                     conn.instanceFollowRedirects = false; conn.connectTimeout = 15_000; conn.readTimeout = 20_000
                     userAgent?.let { conn.setRequestProperty("User-Agent", it) }
+                    referer?.let { conn.setRequestProperty("Referer", it) }
                     cookies(current)?.let { conn.setRequestProperty("Cookie", it) }
                     conn.setRequestProperty("Accept-Encoding", "identity")
-                    if (offset > 0) { conn.setRequestProperty("Range", "bytes=$offset-"); validator?.let { conn.setRequestProperty("If-Range", it) } }
+                    if (offset > 0) { conn.setRequestProperty("Range", "bytes=$offset-"); HttpHops.ifRange(validator)?.let { conn.setRequestProperty("If-Range", it) } }
                     val code = conn.responseCode
                     if (code in 300..399 && conn.getHeaderField("Location") != null) {
-                        current = URL(URL(current), conn.getHeaderField("Location")).toString(); return@repeat
+                        current = HttpHops.next(current, conn.getHeaderField("Location")); return@repeat
                     }
                     val length = conn.getHeaderFieldLong("Content-Length", -1L)
                     val plan = RangePlan.decide(offset, code, conn.getHeaderField("Content-Range"), length)

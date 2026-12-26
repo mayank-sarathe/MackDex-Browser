@@ -207,7 +207,7 @@ class SegmentDownloader(
 
     private fun fallbackSingle(why: String, restarted: Boolean = false): HttpDownloadJob.Result {
         usedSingleStream = true; plan = null; planFile.delete()
-        val job = HttpDownloadJob(url, part, userAgent, cookies, onProgress, validator, if (total > 0) total else -1L)
+        val job = HttpDownloadJob(url, part, userAgent, cookies, onProgress, validator, if (total > 0) total else -1L, referer)
         single = job
         if (stop != null) return HttpDownloadJob.Result(stop!!)
         val r = job.run()
@@ -220,7 +220,7 @@ class SegmentDownloader(
     private fun open(target: String, setup: (HttpURLConnection) -> Unit): HttpURLConnection {
         var current = target
         repeat(6) {
-            val c = URL(current).openConnection() as HttpURLConnection
+            val c = HttpHops.open(current)
             openConns.add(c)
             c.instanceFollowRedirects = false; c.connectTimeout = 8_000; c.readTimeout = 12_000
             userAgent?.let { c.setRequestProperty("User-Agent", it) }
@@ -229,7 +229,7 @@ class SegmentDownloader(
             c.setRequestProperty("Accept-Encoding", "identity")
             setup(c)
             val code = try { c.responseCode } catch (e: IOException) { release(c); throw e }
-            if (code in 300..399 && c.getHeaderField("Location") != null) { current = URL(URL(current), c.getHeaderField("Location")).toString(); release(c); return@repeat }
+            if (code in 300..399 && c.getHeaderField("Location") != null) { val to = c.getHeaderField("Location"); release(c); current = HttpHops.next(current, to); return@repeat }
             return c
         }
         throw IOException("Too many redirects")
@@ -278,7 +278,7 @@ class SegmentDownloader(
         val t0 = System.currentTimeMillis()
         val c = open(url) { conn ->
             conn.setRequestProperty("Range", "bytes=$first-${reqEnd - 1}")
-            validator?.let { conn.setRequestProperty("If-Range", it) }
+            HttpHops.ifRange(validator)?.let { conn.setRequestProperty("If-Range", it) }
         }
         log("worker $index seg ${seg.id} ${first}-${reqEnd} answered ${c.responseCode} in ${System.currentTimeMillis() - t0}ms")
         try {
@@ -286,7 +286,7 @@ class SegmentDownloader(
             when {
                 code == 206 -> {
                     val start = Regex("bytes\\s+(\\d+)-").find(c.getHeaderField("Content-Range").orEmpty())?.groupValues?.get(1)?.toLongOrNull()
-                    if (start != first) { needRestart.set(true); return }
+                    if (start != first || HttpHops.changed(validator, c.getHeaderField("ETag"))) { needRestart.set(true); return }
                 }
                 code == 200 -> { needRestart.set(true); return } // asked for a range, got the whole (maybe changed) file
                 ThreadPolicy.isThrottle(code) -> {

@@ -99,7 +99,7 @@ class ShieldsRequestFilter(context: Context, val sites: SiteShields = SiteShield
             if (v != null && v != "!") pendingReplacement.set(Replacement.fromDataUrl(v))
             v != null
         } ?: engine.matches(url, host, pageHost, third, mode)
-        if (hit) { android.util.Log.d("MackDexShields", "blocked $url (page $pageHost)"); blocked.getOrPut(tabId) { AtomicInteger() }.incrementAndGet(); countToday(); onBlocked?.invoke(tabId, host) }
+        if (hit) { if (android.util.Log.isLoggable("MackDexShields", android.util.Log.DEBUG)) android.util.Log.d("MackDexShields", "blocked $url (page $pageHost)"); blocked.getOrPut(tabId) { AtomicInteger() }.incrementAndGet(); countToday(); onBlocked?.invoke(tabId, host) }
         return hit
     }
 

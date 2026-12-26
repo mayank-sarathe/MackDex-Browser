@@ -72,9 +72,9 @@ class ContextMenuController(
 
     private fun run(a: CtxAction, tab: EngineTab, p: ContextProbe) {
         when (a) {
-            CtxAction.OPEN_LINK_TAB -> p.linkUrl?.let { tabs.openTab(it, select = false)?.also { signals.toast("Opened in a new tab") } }
+            CtxAction.OPEN_LINK_TAB -> p.linkUrl?.let { tabs.openTab(it, select = false, private = tab.isPrivate)?.also { signals.toast("Opened in a new tab") } }
             CtxAction.OPEN_LINK_PRIVATE -> p.linkUrl?.let { tabs.openTab(it, select = true, private = true) }
-            CtxAction.OPEN_LINK_SPLIT -> p.linkUrl?.let { split.openInSplit(it) }
+            CtxAction.OPEN_LINK_SPLIT -> p.linkUrl?.let { split.openInSplit(it, private = tab.isPrivate) }
             CtxAction.COPY_LINK -> p.linkUrl?.let { copy("Link", it) }
             CtxAction.COPY_LINK_TEXT -> p.linkText?.let { copy("Link text", it) }
             CtxAction.OPEN_IMAGE_TAB -> p.imageUrl?.let { tabs.openTab(it, select = false, private = tab.isPrivate)?.also { signals.toast("Opened in a new tab") } }
