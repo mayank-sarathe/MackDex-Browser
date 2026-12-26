@@ -26,3 +26,6 @@ oauth.properties
 
 # Upstream archive used to vendor the Material You page (never commit)
 MaterialYouNewTab-main.zip
+
+# Private review notes: they list issues that are not fixed yet
+/audit-20*/
