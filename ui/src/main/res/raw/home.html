@@ -174,6 +174,20 @@
   a.mt:hover{border-color:var(--acc);background:var(--card)}
   a.mt .ico{width:42px;height:42px;border-radius:12px;box-shadow:none}
   .mwrap{margin-top:20px}
+  /* "More from the developer": two project cards under Favorites. Bundled art only (inline SVG): nothing is fetched until a card is tapped. */
+  .pwrap{width:100%;max-width:640px;margin:26px auto 0} .pwrap h3{margin:6px 6px 8px} :root.m .pwrap{max-width:none;order:5}
+  .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px} :root.m .pgrid{grid-template-columns:1fr}
+  @media (max-width:560px){.pgrid{grid-template-columns:1fr}}
+  a.pj{display:flex;gap:14px;align-items:center;min-height:112px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);color:var(--ink);text-decoration:none;transition:transform .12s,border-color .12s}
+  a.pj:hover{border-color:var(--acc);transform:translateY(-1px)} a.pj:focus-visible{outline:2px solid var(--acc);outline-offset:2px} a.pj:active{transform:scale(.99)}
+  a.pj svg.art{flex:0 0 96px;width:96px;height:84px;border-radius:14px}
+  a.pj .pt{min-width:0;display:flex;flex-direction:column;gap:3px}
+  a.pj .pn{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
+  a.pj .tag{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:rgba(47,107,255,.14);color:var(--blue)}
+  a.pj .tag.co{background:rgba(255,122,107,.16);color:var(--coral)}
+  a.pj p{margin:0;font-size:12.5px;line-height:1.35;color:var(--mute)}
+  a.pj .go{font-size:12px;font-weight:600;color:var(--acc);margin-top:2px}
+  .pnote{margin:8px 6px 0;font-size:11px;color:var(--mute)}
   :root.m main{padding-top:16px}
   :root.m .stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;padding:0}
   :root.m .st b{font-size:clamp(20px,6.4vw,26px)} :root.m .st span{font-size:11.5px;max-width:none}
@@ -239,6 +253,27 @@
   <section class="card fcard"><h3>Favorites</h3>
   <div class="grid" id="fav"><div class="empty">Star a page and it shows up here.</div></div></section>
 
+  <section class="pwrap" id="pcard" aria-label="More projects from the developer of Mack"><h3>More from Dynamic Mack</h3>
+  <div class="pgrid">
+    <a class="pj" href="https://github.com/mayank-sarathe/MackDex">
+      <svg class="art" viewBox="0 0 96 84" aria-hidden="true"><defs><linearGradient id="pg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f3fa8"/><stop offset="1" stop-color="#5b8cff"/></linearGradient></defs>
+        <rect width="96" height="84" rx="14" fill="url(#pg1)"/><rect x="0" y="0" width="96" height="9" fill="#fff" opacity=".16"/><circle cx="8" cy="4.5" r="1.6" fill="#fff" opacity=".8"/><rect x="14" y="3.3" width="16" height="2.4" rx="1.2" fill="#fff" opacity=".55"/>
+        <rect x="10" y="17" width="44" height="32" rx="5" fill="#fff" opacity=".94"/><rect x="10" y="17" width="44" height="7" rx="3.5" fill="#dfe6fb"/><circle cx="15" cy="20.5" r="1.4" fill="#ff7a6b"/><circle cx="19.5" cy="20.5" r="1.4" fill="#f5c04a"/><circle cx="24" cy="20.5" r="1.4" fill="#49c27a"/>
+        <rect x="15" y="29" width="26" height="3" rx="1.5" fill="#c9d3ef"/><rect x="15" y="35" width="34" height="3" rx="1.5" fill="#dfe6fb"/><rect x="15" y="41" width="20" height="3" rx="1.5" fill="#dfe6fb"/>
+        <rect x="44" y="31" width="42" height="30" rx="5" fill="#fff" opacity=".8"/><rect x="44" y="31" width="42" height="7" rx="3.5" fill="#fff"/><rect x="49" y="43" width="32" height="13" rx="3" fill="#7aa7ff" opacity=".55"/>
+        <rect x="24" y="68" width="48" height="11" rx="5.5" fill="#fff" opacity=".28"/><rect x="29" y="70.5" width="6" height="6" rx="2" fill="#fff"/><rect x="38" y="70.5" width="6" height="6" rx="2" fill="#ffd2cc"/><rect x="47" y="70.5" width="6" height="6" rx="2" fill="#fff"/><rect x="56" y="70.5" width="6" height="6" rx="2" fill="#cfe0ff"/></svg>
+      <div class="pt"><div class="pn">MackDex <span class="tag">Free app</span></div><p>Turn your Android phone or tablet into a desktop, with macOS, Windows and ChromeOS layouts.</p><span class="go">See MackDex on GitHub &rarr;</span></div></a>
+    <a class="pj" href="https://github.com/mayank-sarathe/VisionPath-Showcase">
+      <svg class="art" viewBox="0 0 96 84" aria-hidden="true"><defs><linearGradient id="pg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a1d4f"/><stop offset="1" stop-color="#d8402f"/></linearGradient></defs>
+        <rect width="96" height="84" rx="14" fill="url(#pg2)"/>
+        <path d="M30 22 L88 6 L88 26 Z" fill="#fff" opacity=".20"/><path d="M26 38 L88 32 L88 50 Z" fill="#fff" opacity=".30"/><path d="M21 56 L88 58 L88 74 Z" fill="#fff" opacity=".42"/>
+        <path d="M36 8 L16 76" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M19.5 64 L16 76" stroke="#ff7a6b" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="30.5" cy="22" r="3.4" fill="#7aa7ff"/><circle cx="26" cy="38" r="3.4" fill="#7aa7ff"/><circle cx="21.5" cy="56" r="3.4" fill="#7aa7ff"/>
+        <path d="M70 14 q5 4 0 9 M74 11 q8 7 0 15" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></svg>
+      <div class="pt"><div class="pn">VisionPath <span class="tag co">Prototype</span></div><p>A low-cost smart white cane that senses ahead at head, knee and ground level. In development.</p><span class="go">See the VisionPath showcase &rarr;</span></div></a>
+  </div>
+  <p class="pnote">Projects by Mayank Sarathe, the developer of Mack. Not ads: nothing loads or is tracked until you tap a card. Hide this in Customize.</p></section>
+
 </main>
 
 <button id="cust" type="button"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Customize</button>
@@ -262,7 +297,7 @@
   <div class="gr" id="gr" style="display:none"></div>
   <div class="row2" id="imgrow" style="display:none"><button type="button" id="pick">Choose picture</button><button type="button" class="alt" id="reset">Reset</button></div>
   <h4>Phone Start Page</h4>
-  <div class="bgo"><button type="button" id="ptog">Privacy stats</button><button type="button" id="mtog">Meetings card</button><button type="button" id="htog">Privacy &amp; Turbo hero</button></div>
+  <div class="bgo"><button type="button" id="ptog">Privacy stats</button><button type="button" id="mtog">Meetings card</button><button type="button" id="htog">Privacy &amp; Turbo hero</button><button type="button" id="jtog">Projects card</button></div>
 </aside>
 <script>
   var b = window.mackdexHome;
@@ -296,6 +331,9 @@
     var mv=p.meetings!==false; document.getElementById('mcard').style.display=mv?'':'none';
     var pt=document.getElementById('ptog'),mt=document.getElementById('mtog'); pt.className=vis?'on':''; mt.className=mv?'on':'';
     pt.onclick=function(){b&&b.postMessage('privacy:'+(vis?'hide':'show'))}; mt.onclick=function(){b&&b.postMessage('meetings:'+(mv?'hide':'show'))}; }
+  // "More from Dynamic Mack" cards under Favorites; the Customize switch stores the choice natively (projects:show|hide).
+  function projects(on){ on=on!==false; document.getElementById('pcard').style.display=on?'':'none';
+    var jt=document.getElementById('jtog'); jt.className=on?'on':''; jt.onclick=function(){ b&&b.postMessage('projects:'+(on?'hide':'show')) }; }
   // Turbo card: the real Connections setting. The line under it comes from Kotlin (TurboDownloads), so it never claims more than that setting measured.
   function turbo(t,hero){ var on=hero!==false; document.getElementById('hero').style.display=on?'':'none'; document.getElementById('util').style.display=on?'':'none';
     var ht=document.getElementById('htog'); ht.className=on?'on':''; ht.onclick=function(){ b&&b.postMessage('hero:'+(on?'hide':'show')) };
@@ -346,7 +384,7 @@
   function phone(){document.documentElement.classList.toggle('m',!!(NT&&NT.touch)||window.innerWidth<600)}
   window.addEventListener('resize',phone);
   function applyNT(n){
-    if(!n) return; NT=n; if(n.meetHosts&&n.meetHosts.length) MH=n.meetHosts; phone(); chipsDraw(n.chips); myApply(n.my); privacy(n.privacy); turbo(n.turbo,n.hero); tint(n.palette); if(n.icons){for(var k in n.icons) ICONS[k]=n.icons[k]}
+    if(!n) return; NT=n; if(n.meetHosts&&n.meetHosts.length) MH=n.meetHosts; phone(); chipsDraw(n.chips); myApply(n.my); privacy(n.privacy); turbo(n.turbo,n.hero); projects(n.projects); tint(n.palette); if(n.icons){for(var k in n.icons) ICONS[k]=n.icons[k]}
     Array.prototype.forEach.call(document.querySelectorAll('#modes button'),function(x){x.className=(x.getAttribute('data-m').toUpperCase()===n.mode)?'on':''});
     [['styles','style','style:'],['bars','bar','bar:'],['abars','abar','abar:']].forEach(function(g){Array.prototype.forEach.call(document.querySelectorAll('#'+g[0]+' button'),function(x){x.className=(x.getAttribute('data-k')===n[g[1]])?'on':''})});
     (function(){var ab=document.getElementById('abars'),nt=document.getElementById('abnote'),t=n.touch!==false;ab.style.opacity=t?'':'.4';ab.style.pointerEvents=t?'':'none';nt.style.display=t?'none':'block'})();
