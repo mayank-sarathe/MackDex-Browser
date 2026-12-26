@@ -26,6 +26,31 @@ class AuditPass2WiringTest {
         val open = c.substring(c.indexOf("fun openTab(url: String?"), c.indexOf("fun closeTab(tab: EngineTab)"))
         assertTrue(open.contains("signals.sessionChanged()"))
     }
+    // ---- found by the flow test of 27 Dec 2026 in the 2.0.5 download and confirmation code ----
+    @Test fun aQueuedDownloadAlsoObeysWifiOnly() {
+        val d = read("DownloadController.kt"); val next = d.substring(d.indexOf("private fun startNext()"), d.indexOf("private fun onJobEnd"))
+        assertTrue(next.contains("DownloadNetworkRules.mustHold(dlPrefs.wifiOnly, online, onWifi())") && next.contains("heldByNetwork += next"))
+        assertTrue("queued downloads are held when the network changes", d.contains("waiting.toList().forEach { id -> waiting.remove(id); heldByNetwork += id"))
+    }
+    @Test fun aPauseByTheUserAlwaysWins() {
+        val d = read("DownloadController.kt")
+        assertTrue(d.contains("fun pause(id: Long) { heldByNetwork.remove(id); waiting.remove(id); live[id]?.resumeWanted = false"))
+        val all = d.substring(d.indexOf("fun pauseAll()"), d.indexOf("fun pauseAll()") + 260)
+        assertTrue(all.contains("heldByNetwork.clear()") && all.contains("it.resumeWanted = false"))
+        // a pause that lands while the connection is stalled ends as Paused, not Failed (which the network watcher would have restarted)
+        val e = "../engine/src/main/java/io/github/mackweb/browser/engine/"
+        assertTrue(File(e + "HttpDownloadJob.kt").readText().contains("return Result(stop ?: Outcome.FAILED"))
+        assertTrue(File(e + "SegmentDownloader.kt").readText().contains("HttpDownloadJob.Result(stop ?: HttpDownloadJob.Outcome.FAILED"))
+    }
+    @Test fun theRowSaysWhyADownloadIsWaiting() {
+        assertTrue(read("SidebarPanels.kt").contains("d.error?.takeIf { it.startsWith(\"Waiting for\") } ?: \"Paused\""))
+        assertTrue(read("DownloadController.kt").contains("error = if (id in heldByNetwork) it.error else null"))
+    }
+    @Test fun clearAllHistorySaysHowMuchItReallyClears() {
+        val s = read("SidebarPanels.kt")
+        assertTrue("the count is the whole history, not the search result", s.contains("store.history().size.let { n -> \"All \$n visited"))
+        assertTrue(s.contains("not only the ones this search shows"))
+    }
     @Test fun deletingARunningDownloadLetsTheQueueMoveOn() {
         assertTrue(read("DownloadController.kt").contains("val lv = live[id] ?: run { startNext(); signals.renderPanel(); return }"))
     }

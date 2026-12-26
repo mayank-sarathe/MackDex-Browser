@@ -59,6 +59,7 @@ class DownloadController(
             if (!online) return   // jobs fail by themselves when the connection is gone; onJobEnd turns that into "Waiting for network"
             val why = io.github.mackweb.browser.engine.DownloadNetworkRules.reason(dlPrefs.wifiOnly, online)
             live.filter { it.value.job != null && !it.value.blob }.keys.forEach { id -> pause(id); heldByNetwork += id; update(id) { it.copy(error = why) } }
+            waiting.toList().forEach { id -> waiting.remove(id); heldByNetwork += id; update(id) { it.copy(state = DownloadState.PAUSED.name, error = why) } }   // queued ones wait too
             signals.renderPanel()
         } else {
             val ids = heldByNetwork.toList(); heldByNetwork.clear()
@@ -285,6 +286,13 @@ class DownloadController(
             val next = waiting.poll() ?: return
             val d = find(next) ?: continue
             if (DownloadState.valueOf(d.state) != DownloadState.QUEUED) continue
+            // A queued download must obey "Wi-Fi only" and a missing network too: it used to start on mobile data when its turn came.
+            val online = isOnline()
+            if (io.github.mackweb.browser.engine.DownloadNetworkRules.mustHold(dlPrefs.wifiOnly, online, onWifi())) {
+                heldByNetwork += next
+                update(next) { it.copy(state = DownloadState.PAUSED.name, error = io.github.mackweb.browser.engine.DownloadNetworkRules.reason(dlPrefs.wifiOnly, online)) }
+                continue
+            }
             val lv = live.getOrPut(next) { Live(if (d.priv) null else store()) }
             if (lv.job == null) start(next, d, lv)
         }
@@ -297,7 +305,8 @@ class DownloadController(
         val part = partOf(id)
         when (r.outcome) {
             HttpDownloadJob.Outcome.PAUSED -> {
-                update(id) { it.copy(state = DownloadState.PAUSED.name, done = lv.done, total = job.total, etag = job.validator) }
+                // a pause by the user clears any "Waiting for ..." note; a pause by the network watcher keeps it
+                update(id) { it.copy(state = DownloadState.PAUSED.name, done = lv.done, total = job.total, etag = job.validator, error = if (id in heldByNetwork) it.error else null) }
                 if (lv.resumeWanted) { lv.resumeWanted = false; run(id) }
             }
             HttpDownloadJob.Outcome.CANCELED -> { part.delete(); planOf(id).delete(); update(id) { it.copy(state = DownloadState.CANCELED.name, done = 0) }; live.remove(id) }
@@ -321,6 +330,8 @@ class DownloadController(
     }
 
     fun pauseAll() {
+        heldByNetwork.clear()   // "Pause all" also covers downloads that were only waiting for the network
+        live.values.forEach { it.resumeWanted = false }
         waiting.toList().forEach { w -> waiting.remove(w); update(w) { it.copy(state = DownloadState.PAUSED.name) } }
         live.values.forEach { it.job?.pause() }
     }
@@ -389,7 +400,7 @@ class DownloadController(
 
     // ---- controls ----
 
-    fun pause(id: Long) { heldByNetwork.remove(id); waiting.remove(id); live[id]?.job?.pause(); update(id) { it.copy(state = DownloadState.PAUSED.name) }; live[id]?.speed = 0.0 }
+    fun pause(id: Long) { heldByNetwork.remove(id); waiting.remove(id); live[id]?.resumeWanted = false; live[id]?.job?.pause(); update(id) { it.copy(state = DownloadState.PAUSED.name) }; live[id]?.speed = 0.0 }
     fun resume(id: Long) { val d = find(id) ?: return; if (d.kind == "http") run(id) }
     fun cancel(id: Long) {
         val lv = live[id]
