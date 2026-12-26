@@ -179,11 +179,18 @@ class BrowserComponent(
             { fromMackDex }, { page, section -> internal.open(page, section) }, { tabs.openTab(it) })
     }
     init { newTab.chips = { startChips.stateJson() } }
+    private val projectsManager = io.github.mackweb.browser.shields.ProjectsManager.of(context)
+    init {
+        newTab.projects = { projectsManager.current() }
+        projectsManager.wanted = layoutPrefs.startProjects                                   // hidden in Customize = never fetched
+        projectsManager.onChanged = { signals.ui.post { newTab.pushAll(model.tabs) } }      // a fresher list arrived: redraw open Start Pages
+    }
     private val dlPrefs = DownloadPrefs(prefs)
     init { newTab.downloadThreads = { dlPrefs.threads }; newTab.setDownloadThreads = { dlPrefs.threads = it } }
     /** Settings > Downloads, the Start Pages and the Customize toggles all write the same prefs: any change redraws every open Start Page. */
     private val prefWatch = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == PrefKeys.DL_THREADS || key == PrefKeys.START_HERO) signals.ui.post { newTab.pushAll(model.tabs) }
+        if (key == PrefKeys.START_PROJECTS) projectsManager.wanted = layoutPrefs.startProjects
+        if (key == PrefKeys.DL_THREADS || key == PrefKeys.START_HERO || key == PrefKeys.START_PROJECTS) signals.ui.post { newTab.pushAll(model.tabs) }
     }
     init { prefs.registerOnSharedPreferenceChangeListener(prefWatch) }
     init { newTab.protectionOn = { shields.sites.defaultMode != io.github.mackweb.browser.shields.ShieldsMode.OFF } }

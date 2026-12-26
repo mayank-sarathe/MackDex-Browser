@@ -54,6 +54,8 @@ class NewTabController(
         o.put("style", layout.styleChoice.name).put("bar", layout.bookmarksBar.name).put("abar", layout.addressBar.name).put("my", layout.materialYou).put("touch", touchChrome())
         o.put("chips", chips())
         o.put("hero", layout.startHero)
+        o.put("projects", layout.startProjects)
+        o.put("projectList", if (layout.startProjects) projectsJson() else JSONArray())
         o.put("meetHosts", org.json.JSONArray(io.github.mackweb.browser.engine.MeetingServices.HOSTS))
         o.put("turbo", turboJson())
         o.put("privacy", PrivacyPayload.json(io.github.mackweb.browser.engine.PrivacyStatsSnapshot.of(history, stats.visible(profile)), stats.meetingsShown(), protectionOn()))
@@ -74,6 +76,7 @@ class NewTabController(
             message.startsWith("my:") -> { layout.materialYou = message.removePrefix("my:") == "on"; return true } // the page reloads itself through onStartPageChange
             message.startsWith("privacy:") -> stats.setVisible(profile, message.removePrefix("privacy:") == "show")
             message.startsWith("hero:") -> layout.startHero = message.removePrefix("hero:") == "show"
+            message.startsWith("projects:") -> layout.startProjects = message.removePrefix("projects:") == "show"
             message.startsWith("dl:threads:") -> message.removePrefix("dl:threads:").toIntOrNull()?.takeIf { it == 0 || it in io.github.mackweb.browser.engine.ThreadPolicy.choices }?.let(setDownloadThreads)
             message.startsWith("meetings:") -> stats.setMeetingsShown(message.removePrefix("meetings:") == "show")
             message.startsWith("palette:") -> { palettes.choose(message.removePrefix("palette:")); signals.applyLayout() }
@@ -110,6 +113,12 @@ class NewTabController(
     }
     /** Set by the composition root: the two Start Page chips' state ([ChipsController.stateJson]). */
     var chips: () -> JSONObject = { JSONObject() }
+    /** The "More from Dynamic Mack" list; set by the composition root. Already validated, so the page only has to draw it (as text). */
+    var projects: () -> List<io.github.mackweb.browser.engine.ProjectsCatalog.Project> = { emptyList() }
+    private fun projectsJson() = JSONArray().also { a -> projects().forEach { p ->
+        a.put(JSONObject().put("id", p.id).put("name", p.name).put("tag", p.tag).put("accent", p.accent).put("art", p.art ?: JSONObject.NULL).put("headline", p.headline).put("body", p.body)
+            .put("points", JSONArray(p.points)).put("note", p.note ?: JSONObject.NULL).put("links", JSONArray().also { ls -> p.links.forEach { ls.put(JSONObject().put("label", it.label).put("url", it.url)) } }))
+    } }
     /** Set by the composition root: builds the full `my` message ([MyState.build]). */
     var myState: () -> JSONObject = { JSONObject().put("type", "my") }
 

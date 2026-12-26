@@ -28,6 +28,9 @@ class LayoutPrefs(private val prefs: SharedPreferences) {
     /** Show the privacy + Turbo Downloads hero on both Start Pages (Customize > Hero). On by default. */
     var startHero: Boolean = prefs.getBoolean(PrefKeys.START_HERO, true)
         set(v) { field = v; prefs.edit { putBoolean(PrefKeys.START_HERO, v) } }
+    /** Show the "More from Dynamic Mack" project cards (MackDex, VisionPath) under Favorites on the Classic Start Page. On by default; Customize hides it. */
+    var startProjects: Boolean = prefs.getBoolean(PrefKeys.START_PROJECTS, true)
+        set(v) { field = v; prefs.edit { putBoolean(PrefKeys.START_PROJECTS, v) } }
     /** Optional "Material You" Start Page layout (clock, greeting, shortcuts, Google apps). The classic layout is the default. */
     var materialYou: Boolean = prefs.getBoolean(PrefKeys.MATERIAL_YOU_START, false)
         set(v) { if (field == v) return; field = v; prefs.edit { putBoolean(PrefKeys.MATERIAL_YOU_START, v) }; onStartPageChange() }

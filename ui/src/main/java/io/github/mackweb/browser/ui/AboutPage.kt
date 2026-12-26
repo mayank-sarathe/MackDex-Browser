@@ -39,6 +39,8 @@ object AboutLinks {
 
 /** What the About page reads from the app. */
 interface AboutHost {
+    /** The "More from Dynamic Mack" list (already validated: plain text, links to the developer's GitHub only). */
+    fun projects(): List<io.github.mackweb.browser.engine.ProjectsCatalog.Project> = emptyList()
     fun appVersion(): String
     fun engineName(): String
     fun filterEngineName(): String
@@ -48,7 +50,7 @@ interface AboutHost {
 
 /** About, Support, Contact and Credits in one full-page overlay, in the same card language as MackDex's own About and Support screens. */
 class AboutPage(private val context: Context, private var kit: Kit, private val host: AboutHost) {
-    enum class Tab(val label: String) { ABOUT("About"), SUPPORT("Support"), CONTACT("Contact"), CREDITS("Credits") }
+    enum class Tab(val label: String) { ABOUT("About"), PROJECTS("Projects"), SUPPORT("Support"), CONTACT("Contact"), CREDITS("Credits") }
 
     val root = FrameLayout(context).apply { visibility = View.GONE; isClickable = true }
     val isOpen get() = root.visibility == View.VISIBLE
@@ -104,7 +106,7 @@ class AboutPage(private val context: Context, private var kit: Kit, private val 
     private fun renderContent() {
         val c = content ?: return
         c.removeAllViews()
-        when (tab) { Tab.ABOUT -> about(c); Tab.SUPPORT -> support(c); Tab.CONTACT -> contact(c); Tab.CREDITS -> credits(c) }
+        when (tab) { Tab.ABOUT -> about(c); Tab.PROJECTS -> projects(c); Tab.SUPPORT -> support(c); Tab.CONTACT -> contact(c); Tab.CREDITS -> credits(c) }
     }
 
     // ---- building blocks ----
@@ -171,6 +173,51 @@ class AboutPage(private val context: Context, private var kit: Kit, private val 
             linkRow(R.drawable.ic_github, Brand.GITHUB, "GitHub", "@mayank-sarathe") { open(AboutLinks.GITHUB_PROFILE) },
             linkRow(R.drawable.ic_instagram, Brand.INSTAGRAM, "Instagram", "@dynamic_mack") { open(AboutLinks.INSTAGRAM) },
             linkRow(R.drawable.ic_linkedin, Brand.LINKEDIN, "LinkedIn", "Mayank Sarathe") { open(AboutLinks.LINKEDIN) },
+        ))
+    }
+
+    /** A bundled drawing for a project that names one; any other project gets a plain tile with its first letter. */
+    private fun artOf(p: io.github.mackweb.browser.engine.ProjectsCatalog.Project): Int? = when (p.art) { "mackdex" -> R.drawable.proj_mackdex; "visionpath" -> R.drawable.proj_visionpath; else -> null }
+
+    /** One project: its drawing, name, status tag, what it is, what it does, an optional honest note, and where to go. All text is shown as plain text. */
+    private fun project(c: LinearLayout, p: io.github.mackweb.browser.engine.ProjectsCatalog.Project) {
+        val tint = if (p.accent == "coral") kit.heart else kit.accent
+        val card = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(14), dp(14), dp(6)); background = kit.shape(kit.surfaceCard, kit.radius, kit.line) }
+        val art = artOf(p)
+        if (art != null) card.addView(ImageView(context).apply {
+            setImageResource(art); scaleType = ImageView.ScaleType.FIT_CENTER; adjustViewBounds = true; contentDescription = "${p.name} illustration"
+            outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, dp(14).toFloat()) } }
+            clipToOutline = true
+        // Full width on a phone; capped on a tablet, where a full-width drawing pushed the text below the fold.
+        }, LinearLayout.LayoutParams(if (narrow) ViewGroup.LayoutParams.MATCH_PARENT else dp(340), ViewGroup.LayoutParams.WRAP_CONTENT))
+        else card.addView(kit.text(p.name.take(1).uppercase(), 30f, Color.WHITE, true).apply { gravity = Gravity.CENTER; background = kit.shape(tint, dp(16)) }, LinearLayout.LayoutParams(dp(64), dp(64)))
+        val head = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(2), dp(14), 0, 0) }
+        head.addView(kit.text(p.name, 22f, kit.ink, true))
+        if (p.tag.isNotEmpty()) head.addView(kit.text(p.tag.uppercase(), 10.5f, tint, true).apply { letterSpacing = .06f; setPadding(dp(8), dp(3), dp(8), dp(3)); background = kit.shape((tint and 0x00FFFFFF) or 0x26000000, dp(20)) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(10) })
+        card.addView(head)
+        card.addView(kit.text(p.headline, 15f, kit.ink, true).apply { setPadding(dp(2), dp(6), 0, 0) })
+        if (p.body.isNotEmpty()) card.addView(kit.text(p.body, 13.5f, kit.mute).apply { setPadding(dp(2), dp(6), 0, dp(4)) })
+        p.points.forEach { pt -> card.addView(kit.text("•  $pt", 13.5f, kit.ink).apply { setPadding(dp(2), dp(6), 0, 0) }) }
+        p.note?.let { card.addView(kit.text(it, 12.5f, kit.ink).apply { setPadding(dp(10), dp(8), dp(10), dp(8)); background = kit.shape((kit.heart and 0x00FFFFFF) or 0x1F000000, dp(10)) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) }) }
+        card.addView(View(context), LinearLayout.LayoutParams(1, dp(8)))
+        p.links.forEachIndexed { i, l ->
+            if (i > 0) card.addView(kit.hairline(64))
+            card.addView(linkRow(R.drawable.ic_github, Brand.GITHUB, l.label, l.url.removePrefix("https://")) { open(l.url) })
+        }
+        c.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+    }
+
+    private fun projects(c: LinearLayout) {
+        val list = host.projects()
+        c.addView(kit.text("More from Dynamic Mack", 22f, kit.ink, true).apply { setPadding(dp(2), dp(14), 0, 0) })
+        c.addView(kit.text("Mack Web Browser is one of several projects by the same developer, Mayank Sarathe. These are his own projects, not paid ads. The list is refreshed from his GitHub page together with the filter lists; nothing else is loaded until you open a link.", 13.5f, kit.mute).apply { setPadding(dp(2), dp(6), 0, 0) })
+        list.forEach { project(c, it) }
+        c.addView(label("The developer"))
+        c.addView(group(
+            kit.row(badge(R.drawable.ic_heart_small, Brand.HEART), "Support the work", "Star, share or sponsor. Always optional.", kit.icon("chevron", kit.faint, 16)) { tab = Tab.SUPPORT; build() }.apply { minimumHeight = dp(60) },
+            linkRow(R.drawable.ic_github, Brand.GITHUB, "Mayank Sarathe on GitHub", "@mayank-sarathe") { open(AboutLinks.GITHUB_PROFILE) },
         ))
     }
 

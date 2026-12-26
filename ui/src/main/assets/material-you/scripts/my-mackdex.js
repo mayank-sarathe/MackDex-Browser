@@ -321,7 +321,8 @@
             srow("bar", "Bookmarks bar", null, [["ALWAYS", "Always"], ["NEW_TAB", "New Tab"], ["HIDE", "Hide"]]) + '</section>' +
             '<section class="mdx-card" id="mdxSection" aria-label="Mack"><h3 class="mdx-ct">Mack</h3>' +
             trow("mdxStatsToggle", "Privacy Stats", "Show the card and Shields blob") + trow("mdxEyeToggle", "Show numbers", "Off hides the counts behind dots") +
-            trow("mdxMeetToggle", "Meetings", "Show the row of meeting services") + trow("mdxHeroToggle", "Status chips & Turbo Downloads", "GPC, MackDex and the download card") + '</section>';
+            trow("mdxMeetToggle", "Meetings", "Show the row of meeting services") + trow("mdxHeroToggle", "Status chips & Turbo Downloads", "GPC, MackDex and the download card") +
+            trow("mdxProjToggle", "Projects button", "More from Dynamic Mack: MackDex and VisionPath") + '</section>';
         host.insertBefore(wrap, host.firstChild);
         wrap.querySelectorAll(".mdx-seg button").forEach(function (b) {
             b.onclick = function () {
@@ -339,6 +340,7 @@
         $("mdxEyeToggle").onchange = function () { send("privacy:" + (this.checked ? "show" : "hide")); };
         $("mdxMeetToggle").onchange = function () { send("meetings:" + (this.checked ? "show" : "hide")); };
         $("mdxHeroToggle").onchange = function () { send("hero:" + (this.checked ? "show" : "hide")); };
+        $("mdxProjToggle").onchange = function () { send("projects:" + (this.checked ? "show" : "hide")); };
         mirror.built = true;
     }
     function paintSeg(g, v) {
@@ -407,6 +409,8 @@
         if (b) b.checked = !(s.privacy && s.privacy.meetings === false);
         if (c) c.checked = !(s.privacy && s.privacy.visible === false);
         var hg = $("mdxHeroToggle"); if (hg) hg.checked = s.hero !== false;
+        document.body.classList.toggle("mdx-no-projects", s.projects === false);
+        var pg = $("mdxProjToggle"); if (pg) pg.checked = s.projects !== false;
         renderEngines(s.engines, s.engine);
         renderMirror(s.classic);
         syncShortcuts(s.shortcuts); syncTheme(s.theme);
@@ -415,7 +419,18 @@
         if (m.type === "my") apply(m);
         else if (m.type === "newtab") send("my"); // Classic-state change (palette, mode, privacy): ask for the full state
     });
-    buildStats(); buildCustomize(); bookmarksSidebar();
+    // "More from Dynamic Mack": one quiet icon button beside the To-Do icon (top left), the same tile as the Bookmarks and Apps buttons on the right.
+    // It opens About & Support > Projects; nothing about the projects is drawn on this page, so the layout stays as calm as before.
+    var PROJ_ICO = "M12 2c-3.200 2.600-5 6.300-5 10.500V15h10v-2.500C17 8.300 15.200 4.600 12 2Zm0 6.200a1.900 1.900 0 1 1 0 3.800 1.900 1.900 0 0 1 0-3.800ZM6 13.500 3.500 17v3l3.500-2v-4.500Zm12 0V18l3.500 2v-3L18 13.500ZM10 16.500h4L12 22l-2-5.500Z";
+    function buildProjects() {
+        if ($("mdxProjects")) return;
+        var b = h("div", "mdxProjectsCont", '<svg class="dot-icon" width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path style="transform: scale(0.72); transform-origin: center;" d="' + PROJ_ICO + '"/></svg><span class="tooltip-text">More from Dynamic Mack</span>');
+        b.id = "mdxProjects"; b.setAttribute("role", "button"); b.setAttribute("tabindex", "0"); b.setAttribute("aria-label", "More from Dynamic Mack: MackDex and VisionPath");
+        var go = function () { send("page:about:projects"); };
+        b.addEventListener("click", go); b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+        document.body.appendChild(b);
+    }
+    buildStats(); buildCustomize(); bookmarksSidebar(); buildProjects();
     send("my");
     document.addEventListener("visibilitychange", function () { if (!document.hidden) send("my"); });
     window.addEventListener("focus", function () { send("my"); });
@@ -447,6 +462,11 @@
                 b.addEventListener("click", function (ev) { ev.stopPropagation(); pick(k); });
                 bar.appendChild(b);
             });
+            // sixth slot: not a panel, it opens About & Support > Projects
+            var pj = h("button", "mdx-util-proj", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + PROJ_ICO + '"/></svg><span>Projects</span>');
+            pj.type = "button"; pj.setAttribute("aria-label", "More from Dynamic Mack");
+            pj.addEventListener("click", function (ev) { ev.stopPropagation(); closeAll(null); send("page:about:projects"); });
+            bar.appendChild(pj);
             document.body.appendChild(bar);
         }
         // upstream closes To-Do, Apps and Bookmarks on an outside tap; the AI strip needs the same

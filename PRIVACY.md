@@ -1,6 +1,6 @@
 # Mack Web Browser – Privacy Policy
 
-_Last updated: 2026-12-24_
+_Last updated: 2026-12-27_
 
 Mack Web Browser is a free, open-source (GPL-3) Android browser. The developer
 does not operate any server for it and does not collect, receive, sell or share
@@ -23,6 +23,13 @@ storage. Nothing is uploaded to the developer.
   lists over HTTPS from `easylist.to`, `ublockorigin.github.io` and `filters.adtidy.org`, and in Maximum mode also from `raw.githubusercontent.com`
   (HaGeZi). Each request is a plain GET that carries no cookies, no account and no identifier; the user agent is the generic `MackWebBrowser-FilterUpdate`.
   The servers see your IP address like any download. "Check for filter updates now" does the same on any network.
+- **The developer's project list (rides with the filter-list updates):** the Start Page and About & Support show a short list of the
+  developer's other projects ("More from Dynamic Mack"). A copy ships inside the app. About once a day, under the same conditions as the
+  filter lists (HTTPS, Wi-Fi/unmetered only, only while "Auto-update filter lists" is on), the app downloads one small public file,
+  `docs/projects.json` of this project, from `raw.githubusercontent.com`. It is the same kind of plain GET: no cookies, no account, no
+  identifier, the generic `MackWebBrowser-FilterUpdate` user agent. GitHub sees your IP address like any download; the developer receives
+  nothing and cannot tell who fetched it. The file is treated as plain text, and links in it are only accepted when they point at the
+  developer's own GitHub account. If you hide the section (Customize → "Projects card" / "Projects button"), the file is not downloaded at all.
 - **SponsorBlock (off by default; nothing is sent while it is off):** when you turn it on, watching a YouTube video sends the first 4 hex characters of the
   SHA-256 of the video id to `sponsor.ajay.app` (never the id, your account or the page address), and the app picks the matching video locally.
 - **Shield filter cache:** the compiled ad-blocking engine is stored in the app's private storage so it starts faster.

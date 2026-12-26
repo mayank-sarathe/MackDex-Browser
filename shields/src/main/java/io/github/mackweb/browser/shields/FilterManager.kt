@@ -42,12 +42,14 @@ class FilterManager private constructor(private val context: Context, val files:
 
     /** Fetches whatever is due (nothing when auto-update is off or the network is metered). Blocking: call off the main thread. */
     fun runIfDue(): List<UpdateResult> {
+        // The small "More from Dynamic Mack" list rides along, under exactly the same conditions as the filter lists.
+        if (autoUpdate && unmetered()) try { ProjectsManager.of(context).refresh() } catch (_: Throwable) {}
         val due = UpdatePolicy.dueLists(autoUpdate, unmetered(), wanted()) { files.updater.due(it) }
         return if (due.isEmpty()) emptyList() else run(due, force = false)
     }
 
     /** "Check for filter updates now": every wanted list, conditional GET, on any network (the user asked). Blocking. */
-    fun checkNow(): List<UpdateResult> = run(wanted(), force = true)
+    fun checkNow(): List<UpdateResult> { try { ProjectsManager.of(context).refresh(force = true) } catch (_: Throwable) {}; return run(wanted(), force = true) }
 
     private fun run(lists: List<io.github.mackweb.browser.engine.FilterList>, force: Boolean): List<UpdateResult> {
         val t0 = System.currentTimeMillis()
