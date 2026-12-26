@@ -178,10 +178,12 @@
   .pwrap{width:100%;max-width:720px;margin:44px auto 0} :root.m .pwrap{max-width:none;order:5;margin-top:26px}
   .pwrap h3{margin:6px 6px 4px} .pwrap .plead{margin:0 6px 14px;font-size:13px;color:var(--mute)}
   .pj{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:center;padding:18px;margin-bottom:14px;border-radius:22px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
-  .pj.rev{grid-template-columns:minmax(0,1fr) minmax(0,300px)} .pj.rev svg.art{order:2}
-  :root.m .pj,:root.m .pj.rev{grid-template-columns:1fr;gap:14px;padding:14px} :root.m .pj.rev svg.art{order:0}
-  @media (max-width:640px){.pj,.pj.rev{grid-template-columns:1fr;gap:14px;padding:14px} .pj.rev svg.art{order:0}}
+  .pj.rev{grid-template-columns:minmax(0,1fr) minmax(0,300px)} .pj.rev .art{order:2}
+  :root.m .pj,:root.m .pj.rev{grid-template-columns:1fr;gap:14px;padding:14px} :root.m .pj.rev .art{order:0}
+  @media (max-width:640px){.pj,.pj.rev{grid-template-columns:1fr;gap:14px;padding:14px} .pj.rev .art{order:0}}
   .pj svg.art{width:100%;height:auto;border-radius:16px;display:block}
+  .pj .art.letter{width:96px;height:96px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:#fff;background:var(--acc)} .pj.co .art.letter{background:var(--coral)}
+  .pj:has(.art.letter),.pj.rev:has(.art.letter){grid-template-columns:96px minmax(0,1fr)} .pj.rev:has(.art.letter) .art{order:0} :root.m .pj:has(.art.letter){grid-template-columns:1fr}
   .pj .pn{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:20px;font-weight:800;letter-spacing:-.01em}
   .pj .tag{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(47,107,255,.14);color:var(--blue)}
   .pj .tag.co{background:rgba(255,122,107,.16);color:var(--coral)}
@@ -189,7 +191,7 @@
   .pj p{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--mute)}
   .pj ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
   .pj li{position:relative;padding-left:20px;font-size:13px;line-height:1.4}
-  .pj li::before{content:"";position:absolute;left:3px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--blue)} .pj.rev li::before{background:var(--coral)}
+  .pj li::before{content:"";position:absolute;left:3px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--blue)} .pj.co li::before{background:var(--coral)}
   .pj .note{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(255,122,107,.10);font-size:12px;line-height:1.4;color:var(--ink)}
   .pbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   .pbtn button,.pbtn a,.pdev button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:999px;font:600 13.5px system-ui,Roboto,sans-serif;text-decoration:none;cursor:pointer}
@@ -266,10 +268,11 @@
   <div class="grid" id="fav"><div class="empty">Star a page and it shows up here.</div></div></section>
 
   <section class="pwrap" id="pcard" aria-label="More projects from the developer of Mack"><h3>More from Dynamic Mack</h3>
-  <p class="plead">Mack is one of three projects by the same developer. Here are the other two.</p>
+  <p class="plead">Mack is one of several projects by the same developer. Here are the others.</p>
 
-  <article class="pj" id="pjMackdex">
-    <svg class="art" id="artMackdex" viewBox="0 0 300 200" role="img" aria-label="A drawing of the MackDex desktop: a top bar, two app windows and a dock"><defs><linearGradient id="pg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16308a"/><stop offset=".6" stop-color="#2f6bff"/><stop offset="1" stop-color="#7aa7ff"/></linearGradient></defs>
+  <div id="plist"></div>
+  <!-- Bundled drawings, picked by a project's "art" name. A project without one gets a tile with its first letter. -->
+  <template id="art-mackdex"><svg class="art" id="artMackdex" viewBox="0 0 300 200" role="img" aria-label="A drawing of the MackDex desktop: a top bar, two app windows and a dock"><defs><linearGradient id="pg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16308a"/><stop offset=".6" stop-color="#2f6bff"/><stop offset="1" stop-color="#7aa7ff"/></linearGradient></defs>
       <rect width="300" height="200" rx="16" fill="url(#pg1)"/>
       <rect width="300" height="18" fill="#0b1433" opacity=".45"/><circle cx="12" cy="9" r="3.2" fill="#fff"/><rect x="22" y="6.5" width="26" height="5" rx="2.5" fill="#fff" opacity=".8"/><rect x="54" y="6.5" width="18" height="5" rx="2.5" fill="#fff" opacity=".45"/><rect x="78" y="6.5" width="18" height="5" rx="2.5" fill="#fff" opacity=".45"/><rect x="262" y="6.5" width="26" height="5" rx="2.5" fill="#fff" opacity=".6"/>
       <rect x="20" y="32" width="150" height="104" rx="9" fill="#fff"/><rect x="20" y="32" width="150" height="18" rx="9" fill="#e6ecfb"/><rect x="20" y="42" width="150" height="8" fill="#e6ecfb"/><circle cx="31" cy="41" r="3" fill="#ff5f57"/><circle cx="41" cy="41" r="3" fill="#febc2e"/><circle cx="51" cy="41" r="3" fill="#28c840"/>
@@ -277,16 +280,8 @@
       <rect x="76" y="60" width="84" height="30" rx="5" fill="#7aa7ff" opacity=".55"/><rect x="76" y="97" width="60" height="5" rx="2.5" fill="#c9d3ef"/><rect x="76" y="108" width="78" height="5" rx="2.5" fill="#dfe6fb"/><rect x="76" y="119" width="44" height="5" rx="2.5" fill="#dfe6fb"/>
       <rect x="150" y="76" width="130" height="84" rx="9" fill="#101828" opacity=".92"/><rect x="150" y="76" width="130" height="16" rx="8" fill="#1f2a44"/><circle cx="160" cy="84" r="2.6" fill="#ff5f57"/><circle cx="169" cy="84" r="2.6" fill="#febc2e"/><circle cx="178" cy="84" r="2.6" fill="#28c840"/>
       <path d="M162 106l8 6-8 6" fill="none" stroke="#49d17d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="176" y="116" width="26" height="3" rx="1.5" fill="#49d17d"/><rect x="162" y="128" width="70" height="4" rx="2" fill="#7f8db3"/><rect x="162" y="138" width="96" height="4" rx="2" fill="#5a678c"/><rect x="162" y="148" width="50" height="4" rx="2" fill="#5a678c"/>
-      <rect x="84" y="170" width="132" height="24" rx="12" fill="#fff" opacity=".26"/><rect x="94" y="175" width="14" height="14" rx="4.5" fill="#fff"/><rect x="114" y="175" width="14" height="14" rx="4.5" fill="#ffd2cc"/><rect x="134" y="175" width="14" height="14" rx="4.5" fill="#101828"/><rect x="154" y="175" width="14" height="14" rx="4.5" fill="#cfe0ff"/><rect x="174" y="175" width="14" height="14" rx="4.5" fill="#fff"/><rect x="194" y="175" width="14" height="14" rx="4.5" fill="#ffe9a8"/></svg>
-    <div><div class="pn">MackDex <span class="tag">Free &middot; open source</span></div>
-      <div class="ph">Turn your Android phone or tablet into a desktop computer.</div>
-      <p>Add a keyboard, a mouse and a screen, and your Android apps open in windows on a real desktop.</p>
-      <ul><li>Four desktops in one app: macOS, Windows 11, Windows 10 and ChromeOS.</li><li>No root, no Shizuku and no PC needed. Android 11 or newer.</li><li>Works with Mack: launched from MackDex, Mack takes on the same look and can share your screen in a web meeting.</li></ul>
-      <div class="pbtn"><button type="button" class="pri" data-page="page:about:projects">Learn more</button><a class="sec" href="https://github.com/mayank-sarathe/MackDex">Get MackDex on GitHub</a></div></div>
-  </article>
-
-  <article class="pj rev" id="pjVisionpath">
-    <svg class="art" id="artVisionpath" viewBox="0 0 300 200" role="img" aria-label="A drawing of the VisionPath cane sensing ahead at head, knee and ground level"><defs><linearGradient id="pg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#221535"/><stop offset=".6" stop-color="#6b2440"/><stop offset="1" stop-color="#d8402f"/></linearGradient></defs>
+      <rect x="84" y="170" width="132" height="24" rx="12" fill="#fff" opacity=".26"/><rect x="94" y="175" width="14" height="14" rx="4.5" fill="#fff"/><rect x="114" y="175" width="14" height="14" rx="4.5" fill="#ffd2cc"/><rect x="134" y="175" width="14" height="14" rx="4.5" fill="#101828"/><rect x="154" y="175" width="14" height="14" rx="4.5" fill="#cfe0ff"/><rect x="174" y="175" width="14" height="14" rx="4.5" fill="#fff"/><rect x="194" y="175" width="14" height="14" rx="4.5" fill="#ffe9a8"/></svg></template>
+  <template id="art-visionpath"><svg class="art" id="artVisionpath" viewBox="0 0 300 200" role="img" aria-label="A drawing of the VisionPath cane sensing ahead at head, knee and ground level"><defs><linearGradient id="pg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#221535"/><stop offset=".6" stop-color="#6b2440"/><stop offset="1" stop-color="#d8402f"/></linearGradient></defs>
       <rect width="300" height="200" rx="16" fill="url(#pg2)"/><rect x="0" y="176" width="300" height="24" fill="#000" opacity=".22"/>
       <path d="M96 52 L262 22 L262 62 Z" fill="#fff" opacity=".16"/><path d="M84 96 L262 86 L262 122 Z" fill="#fff" opacity=".24"/><path d="M70 146 L262 142 L262 174 Z" fill="#fff" opacity=".34"/>
       <path d="M110 12 L54 176" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M62 152 L54 176" stroke="#ff7a6b" stroke-width="9" stroke-linecap="round"/><path d="M112 8 L104 30" stroke="#101828" stroke-width="11" stroke-linecap="round"/>
@@ -295,18 +290,11 @@
       <rect x="246" y="88" width="12" height="34" rx="5" fill="#fff" opacity=".92"/><rect x="246" y="96" width="12" height="6" fill="#ff7a6b"/>
       <ellipse cx="248" cy="166" rx="26" ry="6" fill="#7aa7ff" opacity=".85"/><path d="M248 146 q5 8 0 11 q-5 -3 0 -11Z" fill="#cfe0ff"/>
       <g font-family="system-ui,Roboto,sans-serif" font-size="11" font-weight="700" fill="#fff"><text x="150" y="36" opacity=".95">HEAD</text><text x="150" y="102" opacity=".95">KNEE</text><text x="150" y="162" opacity=".95">GROUND</text></g>
-      <path d="M18 60 q-8 8 0 16 M26 54 q-14 14 0 28" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></svg>
-    <div><div class="pn">VisionPath <span class="tag co">Prototype &middot; in development</span></div>
-      <div class="ph">A low-cost smart white cane that senses ahead at head, knee and ground level.</div>
-      <p>A cane feels only what its tip touches. VisionPath adds three distance sensors and tells the hand what is ahead with a different vibration rhythm for each level.</p>
-      <ul><li>One small ESP32 board, three distance sensors and a water probe at the tip.</li><li>A phone app, VisionPath Link, over an encrypted Bluetooth link, with a view for a caregiver.</li><li>Built as an MCA student project (IIT Patna and IIIT Ranchi).</li></ul>
-      <div class="note"><b>Honest status.</b> It is a prototype, not a product or a medical device, and it has not been tested with blind or low-vision people yet.</div>
-      <div class="pbtn"><button type="button" class="pri" data-page="page:about:projects">Learn more</button><a class="sec" href="https://github.com/mayank-sarathe/VisionPath-Showcase">See the showcase</a></div></div>
-  </article>
+      <path d="M18 60 q-8 8 0 16 M26 54 q-14 14 0 28" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></svg></template>
 
-  <div class="pdev"><div class="who"><small>Created and developed by</small><b>Mayank Sarathe</b><span>also known as Dynamic_Mack. One developer, three projects.</span></div>
+  <div class="pdev"><div class="who"><small>Created and developed by</small><b>Mayank Sarathe</b><span>also known as Dynamic_Mack.</span></div>
     <div class="acts"><button type="button" class="sec" data-page="page:about">About the developer</button><button type="button" class="pri" data-page="page:about:support">Support the work</button></div></div>
-  <p class="pnote">These are the developer's own projects, not paid ads. Nothing loads and nothing is tracked until you tap a button. You can hide this section in Customize.</p></section>
+  <p class="pnote">These are the developer's own projects, not paid ads. The list is refreshed from his GitHub page together with the filter lists, on Wi-Fi only; nothing else loads and nothing is tracked until you tap a button. You can hide this section in Customize.</p></section>
 
 </main>
 
@@ -368,6 +356,21 @@
   // "More from Dynamic Mack" cards under Favorites; the Customize switch stores the choice natively (projects:show|hide).
   function projects(on){ on=on!==false; document.getElementById('pcard').style.display=on?'':'none';
     var jt=document.getElementById('jtog'); jt.className=on?'on':''; jt.onclick=function(){ b&&b.postMessage('projects:'+(on?'hide':'show')) }; }
+  // The panels are built from the list the app hands over (already validated natively). Every string goes in as text, never as HTML,
+  // and a link is only used when it points at the developer's GitHub account.
+  var PJ_OK=/^https:\/\/github\.com\/mayank-sarathe(\/[A-Za-z0-9._~%-]+)*\/?(#[A-Za-z0-9._~%-]*)?$/;
+  function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e }
+  function projectsDraw(list){ var host=document.getElementById('plist'); if(!host) return; host.textContent='';
+    (list||[]).forEach(function(p,i){ var card=el('article','pj'+(i%2?' rev':'')+(p.accent==='coral'?' co':''));
+      var tpl=p.art&&document.getElementById('art-'+p.art);
+      if(tpl) card.appendChild(tpl.content.cloneNode(true)); else { var t=el('div','art letter',String(p.name||'?').charAt(0).toUpperCase()); t.setAttribute('aria-hidden','true'); card.appendChild(t) }
+      var box=el('div'); var pn=el('div','pn',p.name); if(p.tag) pn.appendChild(el('span','tag'+(p.accent==='coral'?' co':''),p.tag)); box.appendChild(pn);
+      box.appendChild(el('div','ph',p.headline)); if(p.body) box.appendChild(el('p',null,p.body));
+      if(p.points&&p.points.length){ var ul=el('ul'); p.points.forEach(function(x){ ul.appendChild(el('li',null,x)) }); box.appendChild(ul) }
+      if(p.note) box.appendChild(el('div','note',p.note));
+      var row=el('div','pbtn'); var more=el('button','pri','Learn more'); more.type='button'; more.onclick=function(){ b&&b.postMessage('page:about:projects') }; row.appendChild(more);
+      (p.links||[]).slice(0,1).forEach(function(l){ if(!PJ_OK.test(l.url)) return; var a=el('a','sec',l.label); a.href=l.url; row.appendChild(a) });
+      box.appendChild(row); card.appendChild(box); host.appendChild(card) }) }
   Array.prototype.forEach.call(document.querySelectorAll('#pcard [data-page]'),function(x){ x.onclick=function(){ b&&b.postMessage(x.getAttribute('data-page')) } });
   // Turbo card: the real Connections setting. The line under it comes from Kotlin (TurboDownloads), so it never claims more than that setting measured.
   function turbo(t,hero){ var on=hero!==false; document.getElementById('hero').style.display=on?'':'none'; document.getElementById('util').style.display=on?'':'none';
@@ -419,7 +422,7 @@
   function phone(){document.documentElement.classList.toggle('m',!!(NT&&NT.touch)||window.innerWidth<600)}
   window.addEventListener('resize',phone);
   function applyNT(n){
-    if(!n) return; NT=n; if(n.meetHosts&&n.meetHosts.length) MH=n.meetHosts; phone(); chipsDraw(n.chips); myApply(n.my); privacy(n.privacy); turbo(n.turbo,n.hero); projects(n.projects); tint(n.palette); if(n.icons){for(var k in n.icons) ICONS[k]=n.icons[k]}
+    if(!n) return; NT=n; if(n.meetHosts&&n.meetHosts.length) MH=n.meetHosts; phone(); chipsDraw(n.chips); myApply(n.my); privacy(n.privacy); turbo(n.turbo,n.hero); projects(n.projects); projectsDraw(n.projectList); tint(n.palette); if(n.icons){for(var k in n.icons) ICONS[k]=n.icons[k]}
     Array.prototype.forEach.call(document.querySelectorAll('#modes button'),function(x){x.className=(x.getAttribute('data-m').toUpperCase()===n.mode)?'on':''});
     [['styles','style','style:'],['bars','bar','bar:'],['abars','abar','abar:']].forEach(function(g){Array.prototype.forEach.call(document.querySelectorAll('#'+g[0]+' button'),function(x){x.className=(x.getAttribute('data-k')===n[g[1]])?'on':''})});
     (function(){var ab=document.getElementById('abars'),nt=document.getElementById('abnote'),t=n.touch!==false;ab.style.opacity=t?'':'.4';ab.style.pointerEvents=t?'':'none';nt.style.display=t?'none':'block'})();

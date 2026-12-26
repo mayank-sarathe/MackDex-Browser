@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "projects": [
+    {
+      "id": "mackdex",
+      "name": "MackDex",
+      "tag": "Free · open source",
+      "accent": "blue",
+      "art": "mackdex",
+      "headline": "Turn your Android phone or tablet into a desktop computer.",
+      "body": "Add a keyboard, a mouse and a screen, and your Android apps open in windows on a real desktop. It is the app Mack was first built for.",
+      "points": [
+        "Four familiar desktops in one app: macOS, Windows 11, Windows 10 and ChromeOS.",
+        "No root, no Shizuku and no PC needed. Android 11 or newer.",
+        "A built-in terminal, a dock or taskbar, a launcher and keyboard shortcuts.",
+        "Works with Mack: launched from MackDex, Mack takes on the same look and can share your screen in a web meeting."
+      ],
+      "links": [
+        { "label": "Get MackDex on GitHub", "url": "https://github.com/mayank-sarathe/MackDex" },
+        { "label": "Download MackDex", "url": "https://github.com/mayank-sarathe/MackDex/releases" }
+      ]
+    },
+    {
+      "id": "visionpath",
+      "name": "VisionPath",
+      "tag": "Prototype · in development",
+      "accent": "coral",
+      "art": "visionpath",
+      "headline": "A low-cost smart white cane that senses ahead at head, knee and ground level.",
+      "body": "A cane feels only what its tip touches. VisionPath adds three distance sensors and tells the hand what is ahead with a different vibration rhythm for each level.",
+      "points": [
+        "One small ESP32 board, three distance sensors and a water probe at the tip.",
+        "A phone app, VisionPath Link, over an encrypted Bluetooth link, with a view for a caregiver.",
+        "Built as an MCA student project (IIT Patna and IIIT Ranchi)."
+      ],
+      "note": "Honest status: it is a prototype, not a product or a medical device, and it has not been tested with blind or low-vision people yet. It does not detect drops such as steps down, kerbs and holes.",
+      "links": [
+        { "label": "See the showcase", "url": "https://github.com/mayank-sarathe/VisionPath-Showcase" }
+      ]
+    }
+  ]
+}

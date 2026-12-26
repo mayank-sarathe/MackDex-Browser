@@ -121,6 +121,7 @@ class OverlayHost(
         override fun appVersion() = this@OverlayHost.appVersion()
         override fun engineName() = engine.name
         override fun filterEngineName() = shields.engineName
+        override fun projects() = io.github.mackweb.browser.shields.ProjectsManager.of(context).current()
         override fun blockedToday() = shields.blockedToday()
         override fun close() { router.close(io.github.mackweb.browser.engine.InternalPage.ABOUT) }
     })

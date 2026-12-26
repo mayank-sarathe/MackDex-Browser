@@ -15,23 +15,38 @@ class StartProjectsTest {
     private val about = File(src + "AboutPage.kt").readText()
     private val section = home.substring(home.indexOf("<section class=\"pwrap\""), home.indexOf("</section>", home.indexOf("<section class=\"pwrap\"")))
 
-    @Test fun showcaseSitsBelowFavoritesAndLinksOnlyToTheDevelopersPublicPages() {
+    @Test fun showcaseSitsBelowFavoritesAndIsDrawnFromTheListNotWrittenIntoThePage() {
         assertTrue(home.indexOf("id=\"pcard\"") > home.indexOf("id=\"fav\""))
-        val links = Regex("href=\"([^\"]+)\"").findAll(section).map { it.groupValues[1] }.toList()
-        assertEquals(listOf("https://github.com/mayank-sarathe/MackDex", "https://github.com/mayank-sarathe/VisionPath-Showcase"), links)
+        assertTrue(section.contains("id=\"plist\"") && home.contains("projectsDraw(n.projectList)"))
+        assertFalse("no project link is hard-coded in the page any more", section.contains("href="))
     }
-    @Test fun theArtIsBundledSoNothingIsFetchedUntilAButtonIsTapped() {
+    @Test fun listTextGoesInAsTextAndLinksAreCheckedAgainInThePage() {
+        val draw = home.substring(home.indexOf("function projectsDraw"), home.indexOf("Array.prototype.forEach.call(document.querySelectorAll('#pcard [data-page]')"))
+        assertFalse("never innerHTML for list content", draw.contains("innerHTML"))
+        assertTrue(draw.contains("if(!PJ_OK.test(l.url)) return") && home.contains("github\\.com\\/mayank-sarathe"))
+    }
+    @Test fun theArtIsBundledSoNothingButTheListIsEverFetched() {
         assertFalse(section.contains("<img")); assertFalse(section.contains("url(http")); assertFalse(section.contains("src="))
-        assertTrue(section.contains("id=\"artMackdex\"") && section.contains("id=\"artVisionpath\""))
+        assertTrue(section.contains("<template id=\"art-mackdex\">") && section.contains("id=\"artMackdex\"") && section.contains("<template id=\"art-visionpath\">"))
+        assertTrue(about.contains("\"mackdex\" -> R.drawable.proj_mackdex") && about.contains("\"visionpath\" -> R.drawable.proj_visionpath"))
     }
-    @Test fun theSectionSaysWhatItIsAndVisionPathIsNotOversold() {
-        assertTrue(section.contains("not paid ads"))
-        assertTrue(section.contains("Prototype") && section.contains("not been tested with blind or low-vision people"))
-        assertTrue(about.contains("has not been tested with blind or low-vision people yet") && about.contains("not a product or a medical device"))
+    @Test fun theSectionSaysWhatItIsAndWhereTheListComesFrom() {
+        assertTrue(section.contains("not paid ads") && section.contains("refreshed from his GitHub page together with the filter lists"))
+        assertTrue(about.contains("not paid ads") && about.contains("refreshed from his GitHub page together with the filter lists"))
+    }
+    @Test fun theListIsFetchedOnlyWithTheFilterListsAndNeverWhenHidden() {
+        val fm = File("../shields/src/main/java/io/github/mackweb/browser/shields/FilterManager.kt").readText()
+        assertTrue(fm.contains("if (autoUpdate && unmetered()) try { ProjectsManager.of(context).refresh() }"))
+        val pm = File("../shields/src/main/java/io/github/mackweb/browser/shields/ProjectsManager.kt").readText()
+        assertTrue(pm.contains("if (!wanted) return UpdateOutcome.SKIPPED"))
+        val b = File(src + "BrowserComponent.kt").readText()
+        assertTrue(b.contains("projectsManager.wanted = layoutPrefs.startProjects") && b.contains("if (key == PrefKeys.START_PROJECTS) projectsManager.wanted = layoutPrefs.startProjects"))
+        assertTrue(File(src + "NewTabController.kt").readText().contains("o.put(\"projectList\", if (layout.startProjects) projectsJson() else JSONArray())"))
     }
     @Test fun everyButtonGoesSomewhereReal() {
         val pages = Regex("data-page=\"([^\"]+)\"").findAll(section).map { it.groupValues[1] }.toSet()
-        assertEquals(setOf("page:about:projects", "page:about", "page:about:support"), pages)
+        assertEquals(setOf("page:about", "page:about:support"), pages)
+        assertTrue(home.contains("more.onclick=function(){ b&&b.postMessage('page:about:projects') }"))
         assertEquals(InternalPage.ABOUT to "projects", PageRoutes.parse("page:about:projects"))
         assertEquals(InternalPage.ABOUT to "support", PageRoutes.parse("page:about:support"))
         assertEquals(InternalPage.ABOUT to null, PageRoutes.parse("page:about:nonsense"))

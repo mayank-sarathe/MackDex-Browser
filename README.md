@@ -299,7 +299,7 @@ Work Mode needs MackDex `1b128a7` or newer. The details are in [docs/BROWSER_IPC
 ## Privacy
 
 - No account, no analytics and no developer server. Your history, bookmarks, tabs, downloads, permissions and cookies stay in the app's private storage.
-- The only things Mack fetches by itself are the public filter lists (over HTTPS, no cookies or identifiers, Wi-Fi only, and you can turn it off) and, if you switch on SponsorBlock, a short hash prefix of the YouTube video id.
+- The only things Mack fetches by itself are the public filter lists and, with them, one small public file listing the developer's other projects (over HTTPS, no cookies or identifiers, Wi-Fi only, and you can turn it off) and, if you switch on SponsorBlock, a short hash prefix of the YouTube video id.
 - Early connections (preconnect) happen only when you act, never at startup or in the background.
 
 Read the full policy in [PRIVACY.md](PRIVACY.md).
@@ -356,6 +356,8 @@ tools/build-rust.sh
 | `shields` | Ad and tracker blocking (Rust over JNI) |
 | `screenshare` | Screen sharing, with and without MackDex |
 | `userscripts` | The userscript runtime |
+
+**The project list.** The "More from Dynamic Mack" section is drawn from [docs/projects.json](docs/projects.json). To list another public repository of the developer, run `tools/add-project.py https://github.com/mayank-sarathe/<repo>` and commit. Browsers pick the new list up with their next filter-list update, with no app release. The app accepts plain text and links to `github.com/mayank-sarathe` only.
 
 Developer history and decisions are in [HANDOFF.md](HANDOFF.md).
 
