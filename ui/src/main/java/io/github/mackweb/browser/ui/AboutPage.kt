@@ -185,7 +185,8 @@ class AboutPage(private val context: Context, private var kit: Kit, private val 
             setImageResource(art); scaleType = ImageView.ScaleType.FIT_CENTER; adjustViewBounds = true; contentDescription = "$name illustration"
             outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) { o.setRoundRect(0, 0, v.width, v.height, dp(14).toFloat()) } }
             clipToOutline = true
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        // Full width on a phone; capped on a tablet, where a full-width drawing pushed the text below the fold.
+        }, LinearLayout.LayoutParams(if (narrow) ViewGroup.LayoutParams.MATCH_PARENT else dp(340), ViewGroup.LayoutParams.WRAP_CONTENT))
         val head = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(2), dp(14), 0, 0) }
         head.addView(kit.text(name, 22f, kit.ink, true))
         head.addView(kit.text(tag.uppercase(), 10.5f, tagColor, true).apply { letterSpacing = .06f; setPadding(dp(8), dp(3), dp(8), dp(3)); background = kit.shape((tagColor and 0x00FFFFFF) or 0x26000000, dp(20)) },
