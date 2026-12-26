@@ -38,7 +38,8 @@ class BrowserTabListener(
     override fun onUrlChanged(tab: EngineTab, url: String) { model.loadingRequested -= tab.id; if (tab === current) signals.refreshToolbar(); sponsorBlock.onPage(tab, url); signals.sessionChanged() }
     override fun onContextMenuRequested(tab: EngineTab, probe: io.github.mackweb.browser.engine.ContextProbe, fromMouse: Boolean) = contextMenu.show(tab, probe, fromMouse)
     override fun onTitleChanged(tab: EngineTab, title: String) = signals.refreshStrip()
-    override fun onFaviconChanged(tab: EngineTab) { favicons.capture(tab.url, tab.favicon); signals.refreshStrip() }
+    // A private tab leaves nothing on disk, so its site icon is not saved (the strip still shows it from the live tab).
+    override fun onFaviconChanged(tab: EngineTab) { if (!tab.isPrivate) favicons.capture(tab.url, tab.favicon); signals.refreshStrip() }
 
     override fun onProgressChanged(tab: EngineTab, progress: Int) {
         if (progress in 20..100 && !tab.isErrorPage && UrlPolicy.isNavigable(tab.url)) shields.cosmeticScript(tab.url)?.let { tab.runScript(it) }
@@ -88,9 +89,10 @@ class BrowserTabListener(
             val url = failingUrl ?: tab.url
             val at = model.tabs.indexOf(tab)
             val ok = UrlPolicy.isNavigable(url) && url != UrlPolicy.BLANK
-            val shown = tabs.openTab(null, select = model.current === tab, popup = ok, insertAt = if (at >= 0) at else null) ?: return
-            if (ok) shown.showCrashed(url)
-            tabs.closeTab(tab)
+            // A one-for-one swap: it must work at the tab limit too, and a private tab stays private (its address must never reach the saved session).
+            val shown = tabs.openTab(null, select = model.current === tab, private = tab.isPrivate, popup = ok, insertAt = if (at >= 0) at else null, replacing = true)
+            if (ok) shown?.showCrashed(url)
+            tabs.closeTab(tab)   // the dead WebView goes away even if no replacement could be made
         }
     }
 
