@@ -26,6 +26,16 @@ object HttpHops {
         if (!u.protocol.equals("http", true) && !u.protocol.equals("https", true)) throw IOException("The server redirected to a ${u.protocol}: address, which cannot be downloaded")
         return u.openConnection() as? HttpURLConnection ?: throw IOException("Not a web address")
     }
+    /**
+     * The validator to send as `If-Range`, or null. A weak ETag (`W/"..."`) is not allowed there: strict servers answer 200 with the whole
+     * file, which looked like "the file changed" and threw the partial download away. Without If-Range the range is still honoured.
+     */
+    fun ifRange(validator: String?): String? = validator?.takeUnless { it.trimStart().startsWith("W/", ignoreCase = true) }
+
+    /** True when a ranged answer carries a different ETag than the one the partial file was started with (checked by hand for weak ETags). */
+    fun changed(validator: String?, answerEtag: String?): Boolean =
+        validator != null && answerEtag != null && validator.trimStart().startsWith("W/", true) && answerEtag.trim() != validator.trim()
+
     /** The address a `Location` header points to, resolved against [current]; an [IOException] when it leaves http/https. */
     fun next(current: String, location: String): String {
         val u = URL(URL(current), location)
@@ -98,7 +108,7 @@ class HttpDownloadJob(
                     referer?.let { conn.setRequestProperty("Referer", it) }
                     cookies(current)?.let { conn.setRequestProperty("Cookie", it) }
                     conn.setRequestProperty("Accept-Encoding", "identity")
-                    if (offset > 0) { conn.setRequestProperty("Range", "bytes=$offset-"); validator?.let { conn.setRequestProperty("If-Range", it) } }
+                    if (offset > 0) { conn.setRequestProperty("Range", "bytes=$offset-"); HttpHops.ifRange(validator)?.let { conn.setRequestProperty("If-Range", it) } }
                     val code = conn.responseCode
                     if (code in 300..399 && conn.getHeaderField("Location") != null) {
                         current = HttpHops.next(current, conn.getHeaderField("Location")); return@repeat
