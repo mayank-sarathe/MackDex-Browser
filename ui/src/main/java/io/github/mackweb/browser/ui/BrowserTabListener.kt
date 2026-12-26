@@ -97,6 +97,8 @@ class BrowserTabListener(
     override fun onCreateTab(opener: EngineTab): EngineTab? = tabs.openTab(null, private = opener.isPrivate, popup = true)
     override fun onCloseRequested(tab: EngineTab) = tabs.closeTab(tab)
     override fun onHttpsUpgrade(tab: EngineTab, from: String, to: String) { toast("Upgraded to https") }
+    /** Only the tab in front may ask: a background tab cannot raise a dialog over the page the user is looking at. */
+    override fun onExternalLink(tab: EngineTab, link: io.github.mackweb.browser.engine.ExternalLinks.Link) { if (tab === current) overlays.externalLinks.ask(tab, link) }
 
     override fun onPageMessage(tab: EngineTab, bridge: String, origin: String, message: String) {
         when (bridge) {

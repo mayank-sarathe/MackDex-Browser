@@ -1,6 +1,5 @@
 package io.github.mackweb.browser.engine
 
-import java.net.URI
 
 /** Which URLs the browser will navigate to, and how typed text becomes a URL. Pure JVM so it is unit-tested. */
 object UrlPolicy {
@@ -16,12 +15,27 @@ object UrlPolicy {
     private val IPV4 = Regex("^(\\d{1,3}\\.){3}\\d{1,3}(:\\d{1,5})?([/?#]\\S*)?$")
     private val LOCALHOST = Regex("^localhost(:\\d{1,5})?([/?#]\\S*)?$", RegexOption.IGNORE_CASE)
 
+    private val SCHEME = Regex("^([a-zA-Z][a-zA-Z0-9+.-]*):")
+    private val WEB_HOST = Regex("^https?://(?:[^/?#@]*@)?(\\[[^\\]]*\\]|[^/?#:]*)", RegexOption.IGNORE_CASE)
+
+    /** The lower-case scheme of [url], or null. Tolerant on purpose: `java.net.URI` throws on `|`, `{}`, `^` or a bad `%`, which real pages use. */
+    fun schemeOf(url: String): String? = SCHEME.find(url.trimStart())?.groupValues?.get(1)?.lowercase()
+
+    /** The host of an http(s) address without strict parsing (see [schemeOf]); null for anything else. */
+    fun webHostOf(url: String): String? = WEB_HOST.find(url.trimStart())?.groupValues?.get(1)?.takeIf { it.isNotEmpty() }
+
     /** Only web pages (and about:blank) may be loaded. Everything else (intent:, file:, javascript: ...) is refused. */
     fun isNavigable(url: String): Boolean {
         if (url == BLANK || url == BLANK_PAGE) return true
-        val scheme = try { URI(url).scheme?.lowercase() } catch (_: Exception) { return false }
+        val scheme = schemeOf(url)
         return scheme == "https" || scheme == "http"
     }
+
+    /** Hosts the user chose to open over plain http ("Try HTTP" on the error page), for this run of the app only. Never saved. */
+    private val httpChosen: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    fun rememberHttpChoice(url: String) { webHostOf(url)?.lowercase()?.let { if (url.trimStart().startsWith("http://", true)) httpChosen += it } }
+    fun choseHttp(host: String): Boolean = host.lowercase() in httpChosen
+    fun forgetHttpChoices() = httpChosen.clear()
 
     /** Loopback only. LAN addresses are not exempt: they get https like everything else (error page offers an escape). */
     fun isLoopback(host: String): Boolean =
@@ -30,8 +44,10 @@ object UrlPolicy {
     /** Plain http becomes https, except for loopback. Anything else is returned unchanged. */
     fun upgradeToHttps(url: String): String {
         if (!url.startsWith("http://", ignoreCase = true)) return url
-        val host = try { URI(url).host } catch (_: Exception) { null } ?: return url
-        return if (isLoopback(host)) url else "https://" + url.substring("http://".length)
+        val host = webHostOf(url) ?: return url
+        // A site the user already opened over http stays on http: without this every link on an http-only site (a router, a Wi-Fi login
+        // page) is upgraded again, fails again and shows the error page again.
+        return if (isLoopback(host) || choseHttp(host)) url else "https://" + url.substring("http://".length)
     }
 
     fun isSecure(url: String): Boolean = url.startsWith("https://", ignoreCase = true)
