@@ -117,6 +117,8 @@ interface TabListener {
 
     /** A plain-http navigation was rewritten to https. */
     fun onHttpsUpgrade(tab: EngineTab, from: String, to: String) {}
+    /** The page navigated to a link another app handles (`tel:`, `upi:`, `intent:` ...). Nothing has been opened; the UI must ask first. */
+    fun onExternalLink(tab: EngineTab, link: ExternalLinks.Link) {}
 
     /** A message from a [PageBridge]. Main frame only, origin already checked. */
     fun onPageMessage(tab: EngineTab, bridge: String, origin: String, message: String) {}

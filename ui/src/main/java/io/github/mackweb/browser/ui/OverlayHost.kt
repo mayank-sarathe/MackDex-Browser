@@ -44,6 +44,8 @@ class OverlayHost(
     private val sharingTab: () -> EngineTab?, private val session: ProfileSession, private val defaults: PageDefaults,
     private val layoutPrefs: LayoutPrefs, private val signals: UiSignals, private val policy: SitePolicy,
 ) {
+    /** "Open in another app?" for tel:, upi:, intent: ... links (see [ExternalLinkPrompt]). */
+    val externalLinks = ExternalLinkPrompt(context, { theme.kit }, { signals.toast(it) })
     /** Set once in the composition root, after the chrome exists. */
     lateinit var shell: ShellOps
     /** Opens the browser's own pages as tabs. Set once in the composition root. */

@@ -162,8 +162,10 @@ class DownloadController(
         dlPrefs.setTargetOf(d.id, to); flyout?.onDownloadStarted()
         val lv = Live(if (tab.isPrivate) null else store()); lv.saving = true; live[d.id] = lv; put(d, lv.store)
         pool.execute {
-            val p = saver.saveDownload(data.bytes, name, data.mime, dlPrefs.targetOf(d.id))
-            ui.post { finishSaved(d.id, p.uri?.toString(), if (p.uri == null) "Android would not save the file" else null, p.fellBack) }
+            try {
+                val p = saver.saveDownload(data.bytes, name, data.mime, dlPrefs.targetOf(d.id))
+                ui.post { finishSaved(d.id, p.uri?.toString(), if (p.uri == null) "Android would not save the file" else null, p.fellBack) }
+            } catch (t: Throwable) { android.util.Log.w("MdxDl", "save failed: $t"); ui.post { finishSaved(d.id, null, "Could not save the file") } }
         }
     }
 
@@ -236,9 +238,13 @@ class DownloadController(
         val progress = { done: Long, total: Long -> track(id, done, total) }
         val origin = runCatching { val u = java.net.URI(d.url); "${u.scheme}://${u.host}/" }.getOrNull()
         val job: DownloadJob = if (segmented) SegmentDownloader(d.url, part, plan, d.ua, referers[id] ?: origin, cookies, progress, threads.coerceAtLeast(2).let { if (dlPrefs.threads == 1) 1 else it }, backoff, d.etag, d.total, log = { android.util.Log.i("MdxDl", it) })
-        else HttpDownloadJob(d.url, part, d.ua, cookies, progress, d.etag, d.total)
+        else HttpDownloadJob(d.url, part, d.ua, cookies, progress, d.etag, d.total, referers[id] ?: origin)
         lv.job = job
-        pool.execute { val r = job.run(); ui.post { onJobEnd(id, job, r) } }
+        pool.execute {
+            // run() reports network trouble as a FAILED result; anything else it throws must also end as a failed row, not a dead app
+            val r = try { job.run() } catch (t: Throwable) { android.util.Log.w("MdxDl", "job died: $t"); HttpDownloadJob.Result(HttpDownloadJob.Outcome.FAILED, "Download failed") }
+            ui.post { onJobEnd(id, job, r) }
+        }
     }
 
     /** Starts waiting downloads while there is room. */
@@ -312,13 +318,21 @@ class DownloadController(
 
     private fun saveFromPart(id: Long) {
         val d = find(id) ?: return; val part = partOf(id)
+        // A blob download has no job to stop, so it can finish after Cancel deleted its part file: there is nothing to save then.
+        if (d.state == DownloadState.CANCELED.name || !part.exists()) { live.remove(id); signals.renderPanel(); return }
         live[id]?.saving = true; signals.renderPanel()
         pool.execute {
-            val t0 = System.currentTimeMillis(); val len = part.length()
-            val p = saver.saveDownload(part, d.name, d.mime, dlPrefs.targetOf(id))
-            android.util.Log.i("MdxDl", "published ${len} bytes in ${System.currentTimeMillis() - t0} ms")
-            if (p.uri != null) part.delete()
-            ui.post { finishSaved(id, p.uri?.toString(), if (p.uri == null) "Android would not save the file" else null, p.fellBack) }
+            // Anything thrown here (file gone, provider refused, storage full) must end as a failed row, never as a dead app.
+            try {
+                val t0 = System.currentTimeMillis(); val len = part.length()
+                val p = saver.saveDownload(part, d.name, d.mime, dlPrefs.targetOf(id))
+                android.util.Log.i("MdxDl", "published ${len} bytes in ${System.currentTimeMillis() - t0} ms")
+                if (p.uri != null) part.delete()
+                ui.post { finishSaved(id, p.uri?.toString(), if (p.uri == null) "Android would not save the file" else null, p.fellBack) }
+            } catch (t: Throwable) {
+                android.util.Log.w("MdxDl", "save failed: $t")
+                ui.post { finishSaved(id, null, "Could not save the file") }
+            }
         }
     }
 

@@ -106,9 +106,10 @@ class SplitPanes(
     }
 
     /** Opens [url] in a new tab shown beside the current one. */
-    fun openInSplit(url: String) {
-        if (!canSplit()) { signals.toast("Not enough room for two pages side by side"); tabs.openTab(url); return }
-        val t = tabs.openTab(url, select = false) ?: return
+    /** [private]: a link opened from a private tab stays private in the other pane too. */
+    fun openInSplit(url: String, private: Boolean = false) {
+        if (!canSplit()) { signals.toast("Not enough room for two pages side by side"); tabs.openTab(url, private = private); return }
+        val t = tabs.openTab(url, select = false, private = private) ?: return
         tabs.ensureAwake(t)
         model.split = t; model.currentOnRight = false
         t.onResume()
