@@ -30,6 +30,11 @@ class StartProjectsTest {
         assertTrue(section.contains("<template id=\"art-mackdex\">") && section.contains("id=\"artMackdex\"") && section.contains("<template id=\"art-visionpath\">"))
         assertTrue(about.contains("\"mackdex\" -> R.drawable.proj_mackdex") && about.contains("\"visionpath\" -> R.drawable.proj_visionpath"))
     }
+    @Test fun buttonTextStaysReadableOnAPaleThemeAccent() {
+        // seen on a tablet: the palette's pale accent with white text. The page now picks white or near-black by contrast.
+        assertTrue(home.contains("function onAccent(c)") && home.contains("r.style.setProperty('--onacc',onAccent("))
+        assertTrue(home.contains(".pbtn .pri,.pdev .pri{border:0;background:var(--acc);color:var(--onacc,#fff)}"))
+    }
     @Test fun theSectionSaysWhatItIsAndWhereTheListComesFrom() {
         assertTrue(section.contains("not paid ads") && section.contains("refreshed from his GitHub page together with the filter lists"))
         assertTrue(about.contains("not paid ads") && about.contains("refreshed from his GitHub page together with the filter lists"))

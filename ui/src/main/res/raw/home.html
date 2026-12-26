@@ -182,7 +182,7 @@
   :root.m .pj,:root.m .pj.rev{grid-template-columns:1fr;gap:14px;padding:14px} :root.m .pj.rev .art{order:0}
   @media (max-width:640px){.pj,.pj.rev{grid-template-columns:1fr;gap:14px;padding:14px} .pj.rev .art{order:0}}
   .pj svg.art{width:100%;height:auto;border-radius:16px;display:block}
-  .pj .art.letter{width:96px;height:96px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:#fff;background:var(--acc)} .pj.co .art.letter{background:var(--coral)}
+  .pj .art.letter{width:96px;height:96px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:var(--onacc,#fff);background:var(--acc)} .pj.co .art.letter{background:var(--coral)}
   .pj:has(.art.letter),.pj.rev:has(.art.letter){grid-template-columns:96px minmax(0,1fr)} .pj.rev:has(.art.letter) .art{order:0} :root.m .pj:has(.art.letter){grid-template-columns:1fr}
   .pj .pn{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:20px;font-weight:800;letter-spacing:-.01em}
   .pj .tag{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(47,107,255,.14);color:var(--blue)}
@@ -195,7 +195,7 @@
   .pj .note{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(255,122,107,.10);font-size:12px;line-height:1.4;color:var(--ink)}
   .pbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   .pbtn button,.pbtn a,.pdev button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:999px;font:600 13.5px system-ui,Roboto,sans-serif;text-decoration:none;cursor:pointer}
-  .pbtn .pri,.pdev .pri{border:0;background:var(--acc);color:#fff} .pbtn .sec,.pdev .sec{border:1.5px solid var(--line);background:transparent;color:var(--ink)}
+  .pbtn .pri,.pdev .pri{border:0;background:var(--acc);color:var(--onacc,#fff)} .pbtn .sec,.pdev .sec{border:1.5px solid var(--line);background:transparent;color:var(--ink)}
   .pbtn button:focus-visible,.pbtn a:focus-visible,.pdev button:focus-visible{outline:2px solid var(--acc);outline-offset:2px} .pbtn button:active,.pbtn a:active,.pdev button:active{opacity:.75}
   .pdev{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:16px 18px;border-radius:22px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
   .pdev .who{flex:1 1 220px;min-width:0} .pdev .who small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
@@ -418,7 +418,11 @@
   Array.prototype.forEach.call(document.querySelectorAll('#mys button'),function(x){x.onclick=function(){b&&b.postMessage('my:'+x.getAttribute('data-k'))}});
 
   function esc(x){return String(x==null?'':x)}
-  function tint(p){var r=document.documentElement; if(p&&p.accent){r.style.setProperty('--acc',p.accent);r.style.setProperty('--bg','color-mix(in srgb, '+(p.dark?'#14161d':'#f4f5fa')+' 88%, '+p.tint+')')}else{r.style.removeProperty('--acc');r.style.removeProperty('--bg')}}
+  // Text on an accent-filled button: white, or near-black when the theme's accent is pale (white on a pale accent was unreadable).
+function onAccent(c){ var m=/^#?([0-9a-f]{6})$/i.exec(String(c||'').trim()); if(!m) return '#fff'; var n=parseInt(m[1],16);
+  var f=function(v){ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4) }; var L=.2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255);
+  return (1.05/(L+.05))>=((L+.05)/.066)?'#fff':'#10131c' }
+function tint(p){var r=document.documentElement; r.style.setProperty('--onacc',onAccent(p&&p.accent?p.accent:'#2f6bff')); if(p&&p.accent){r.style.setProperty('--acc',p.accent);r.style.setProperty('--bg','color-mix(in srgb, '+(p.dark?'#14161d':'#f4f5fa')+' 88%, '+p.tint+')')}else{r.style.removeProperty('--acc');r.style.removeProperty('--bg')}}
   function phone(){document.documentElement.classList.toggle('m',!!(NT&&NT.touch)||window.innerWidth<600)}
   window.addEventListener('resize',phone);
   function applyNT(n){
