@@ -65,6 +65,7 @@ class TabController(
         if (tab is InternalTab) Unit
         else if (url != null) { model.loadingRequested += tab.id; tab.loadUrl(url) } else if (!popup) tab.loadHomePage(home.html())
         if (select) select(tab) else signals.refreshStrip()
+        signals.sessionChanged()   // also saves which tab is in front
         return tab
     }
 
@@ -81,6 +82,9 @@ class TabController(
         if (tab.isPrivate && model.tabs.none { it.isPrivate }) engine.deletePrivateData().also { signals.ui.postDelayed({ if (model.tabs.none { it.isPrivate }) engine.deletePrivateData() }, 1500) }
         if (model.tabs.isEmpty()) { model.current = null; openTab(null) }
         else if (model.current === tab) select(model.tabs[minOf(i, model.tabs.lastIndex)]) else signals.refreshStrip()
+        // A closed tab must be gone from the saved session at once. It used to be written only on the next address change or when the
+        // app paused, so a tab closed just before the process was killed came back on the next start (seen with an About & Support tab).
+        signals.sessionChanged()
     }
 
     /** Puts a closing tab on its profile's closed-tab stack. Private tabs and the guest session leave nothing behind. */

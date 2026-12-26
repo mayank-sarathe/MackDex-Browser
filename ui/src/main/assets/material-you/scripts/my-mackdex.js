@@ -410,6 +410,7 @@
         if (c) c.checked = !(s.privacy && s.privacy.visible === false);
         var hg = $("mdxHeroToggle"); if (hg) hg.checked = s.hero !== false;
         document.body.classList.toggle("mdx-no-projects", s.projects === false);
+        PJL = s.projectList || []; if (s.projects === false && projSide.open) projSide(false);
         var pg = $("mdxProjToggle"); if (pg) pg.checked = s.projects !== false;
         renderEngines(s.engines, s.engine);
         renderMirror(s.classic);
@@ -421,13 +422,56 @@
     });
     // "More from Dynamic Mack": one quiet icon button beside the To-Do icon (top left), the same tile as the Bookmarks and Apps buttons on the right.
     // It opens About & Support > Projects; nothing about the projects is drawn on this page, so the layout stays as calm as before.
+    // The project sidebar: slides in from the left (To-Do opens on the left, Customize and Bookmarks on the right). On a phone it rises
+    // from the bottom above the tool bar. It is built from the validated list the app hands over; every string goes in as text, and a
+    // link is only used when it points at the developer's GitHub account.
+    var PJL = [], PJ_OK = /^https:\/\/github\.com\/mayank-sarathe(\/[A-Za-z0-9._~%-]+)*\/?(#[A-Za-z0-9._~%-]*)?$/, PJ_ART = { mackdex: "images/proj_mackdex.webp", visionpath: "images/proj_visionpath.webp" };
+    function tx(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function projSide(on) {
+        var side = $("mdxProjSide"), scrim = $("mdxProjScrim");
+        if (!side) {
+            scrim = tx("div", ""); scrim.id = "mdxProjScrim"; scrim.addEventListener("click", function () { projSide(false); }); document.body.appendChild(scrim);
+            side = tx("aside", ""); side.id = "mdxProjSide"; side.setAttribute("role", "dialog"); side.setAttribute("aria-label", "More from Dynamic Mack");
+            side.addEventListener("click", function (e) { e.stopPropagation(); });   // upstream closes panels on any outside click
+            document.body.appendChild(side);
+            document.addEventListener("keydown", function (e) { if (e.key === "Escape" && projSide.open) projSide(false); });
+        }
+        projSide.open = !!on;
+        if (on) {
+            side.textContent = "";
+            var head = tx("div", "mdx-pj-head"); head.appendChild(tx("h2", "", "More from Dynamic Mack"));
+            var x = tx("button", "mdx-bm-ib", "\u2715"); x.type = "button"; x.setAttribute("aria-label", "Close projects"); x.addEventListener("click", function () { projSide(false); }); head.appendChild(x);
+            side.appendChild(head);
+            side.appendChild(tx("p", "mdx-pj-lead", "Mack is one of several projects by the same developer, Mayank Sarathe. These are his own projects, not paid ads."));
+            PJL.forEach(function (p) {
+                var card = tx("section", "mdx-pj" + (p.accent === "coral" ? " co" : ""));
+                if (p.art && PJ_ART[p.art]) { var im = tx("img", "mdx-pj-art"); im.alt = ""; im.src = PJ_ART[p.art]; card.appendChild(im); }
+                else card.appendChild(tx("div", "mdx-pj-letter", String(p.name || "?").charAt(0).toUpperCase()));
+                var nm = tx("div", "mdx-pj-name", p.name); if (p.tag) nm.appendChild(tx("span", "mdx-pj-tag", p.tag)); card.appendChild(nm);
+                card.appendChild(tx("div", "mdx-pj-hl", p.headline));
+                if (p.body) card.appendChild(tx("p", "", p.body));
+                if (p.points && p.points.length) { var ul = tx("ul", ""); p.points.forEach(function (q) { ul.appendChild(tx("li", "", q)); }); card.appendChild(ul); }
+                if (p.note) card.appendChild(tx("div", "mdx-pj-note", p.note));
+                var row = tx("div", "mdx-pj-links");
+                (p.links || []).forEach(function (l, i) { if (!PJ_OK.test(l.url)) return; var a = tx("a", i ? "sec" : "pri", l.label); a.href = l.url; row.appendChild(a); });
+                card.appendChild(row); side.appendChild(card);
+            });
+            var foot = tx("div", "mdx-pj-links"); var ab = tx("button", "sec", "About the developer"); ab.type = "button"; ab.addEventListener("click", function () { projSide(false); send("page:about"); });
+            var su = tx("button", "pri", "Support the work"); su.type = "button"; su.addEventListener("click", function () { projSide(false); send("page:about:support"); });
+            foot.appendChild(ab); foot.appendChild(su); side.appendChild(foot);
+            side.appendChild(tx("p", "mdx-pj-fine", "The list is refreshed from the developer's GitHub page together with the filter lists, on Wi-Fi only. Nothing else loads until you tap a link. Hide the Projects button in Customize."));
+            side.scrollTop = 0;
+        }
+        side.classList.toggle("open", !!on); scrim.classList.toggle("on", !!on); side.setAttribute("aria-hidden", on ? "false" : "true");
+        var pb = document.querySelector("#mdxUtil .mdx-util-proj"); if (pb) { pb.classList.toggle("on", !!on); pb.setAttribute("aria-pressed", String(!!on)); }
+    }
     var PROJ_ICO = "M12 2c-3.200 2.600-5 6.300-5 10.500V15h10v-2.500C17 8.300 15.200 4.600 12 2Zm0 6.200a1.900 1.900 0 1 1 0 3.800 1.900 1.900 0 0 1 0-3.800ZM6 13.500 3.500 17v3l3.500-2v-4.500Zm12 0V18l3.500 2v-3L18 13.500ZM10 16.500h4L12 22l-2-5.500Z";
     function buildProjects() {
         if ($("mdxProjects")) return;
         var b = h("div", "mdxProjectsCont", '<svg class="dot-icon" width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path style="transform: scale(0.72); transform-origin: center;" d="' + PROJ_ICO + '"/></svg><span class="tooltip-text">More from Dynamic Mack</span>');
         b.id = "mdxProjects"; b.setAttribute("role", "button"); b.setAttribute("tabindex", "0"); b.setAttribute("aria-label", "More from Dynamic Mack: MackDex and VisionPath");
-        var go = function () { send("page:about:projects"); };
-        b.addEventListener("click", go); b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+        var go = function () { projSide(!projSide.open); };
+        b.addEventListener("click", function (e) { e.stopPropagation(); go(); }); b.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
         document.body.appendChild(b);
     }
     buildStats(); buildCustomize(); bookmarksSidebar(); buildProjects();
@@ -459,13 +503,13 @@
             order.forEach(function (k) {
                 var b = h("button", "", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + P[k].ico + '"/></svg><span>' + P[k].label + '</span>');
                 b.type = "button"; b.dataset.k = k; b.setAttribute("aria-label", P[k].label);
-                b.addEventListener("click", function (ev) { ev.stopPropagation(); pick(k); });
+                b.addEventListener("click", function (ev) { ev.stopPropagation(); if (projSide.open) projSide(false); pick(k); });
                 bar.appendChild(b);
             });
             // sixth slot: not a panel, it opens About & Support > Projects
             var pj = h("button", "mdx-util-proj", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + PROJ_ICO + '"/></svg><span>Projects</span>');
             pj.type = "button"; pj.setAttribute("aria-label", "More from Dynamic Mack");
-            pj.addEventListener("click", function (ev) { ev.stopPropagation(); closeAll(null); send("page:about:projects"); });
+            pj.addEventListener("click", function (ev) { ev.stopPropagation(); closeAll(null); projSide(!projSide.open); });
             bar.appendChild(pj);
             document.body.appendChild(bar);
         }

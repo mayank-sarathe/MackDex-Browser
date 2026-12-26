@@ -2,7 +2,7 @@
 """Rasterises the two project drawings on the Classic Start Page (the inline <svg id="artMackdex"> and <svg id="artVisionpath"> in
 ui/src/main/res/raw/home.html) to PNGs for the native About & Support > Projects tab, so both places show the same art.
 Needs Brave or Chromium, and ImageMagick to write WebP. Usage: tools/make-project-art.py [path-to-browser]"""
-import os, re, subprocess, sys, tempfile
+import os, re, shutil, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BROWSER = sys.argv[1] if len(sys.argv) > 1 else "brave-browser"
 home = open(os.path.join(ROOT, "ui/src/main/res/raw/home.html")).read()
@@ -19,4 +19,6 @@ with tempfile.TemporaryDirectory() as tmp:
                         "--force-device-scale-factor=%d" % SCALE, "--window-size=%d,%d" % (W, H), "--screenshot=" + os.path.join(tmp, svg_id + ".png"), "file://" + html],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         subprocess.run(["convert", os.path.join(tmp, svg_id + ".png"), "-quality", "90", dst], check=True)  # ImageMagick
+        # the Material You page shows the same drawing in its project sidebar (it has no copy of the SVG)
+        shutil.copyfile(dst, os.path.join(ROOT, "ui/src/main/assets/material-you/images", out))
         print("wrote", out)

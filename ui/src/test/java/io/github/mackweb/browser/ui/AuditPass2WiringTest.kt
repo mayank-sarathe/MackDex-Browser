@@ -19,6 +19,13 @@ class AuditPass2WiringTest {
         listOf("fun pause(id: Long) { heldByNetwork.remove(id)", "heldByNetwork.remove(id); waiting.remove(id)\n        if (lv?.job != null) lv.job?.cancel()").forEach { assertTrue(it, d.contains(it)) }
         assertEquals(2, Regex("heldByNetwork.remove\\(id\\); waiting.remove\\(id\\); live\\[id\\]\\?.job\\?.cancel\\(\\)").findAll(d).count())
     }
+    @Test fun closingOrOpeningATabSavesTheSessionAtOnce() {
+        val c = read("TabController.kt")
+        val close = c.substring(c.indexOf("fun closeTab(tab: EngineTab)"), c.indexOf("private fun remember(tab: EngineTab)"))
+        assertTrue("a closed tab came back after the process was killed", close.contains("signals.sessionChanged()"))
+        val open = c.substring(c.indexOf("fun openTab(url: String?"), c.indexOf("fun closeTab(tab: EngineTab)"))
+        assertTrue(open.contains("signals.sessionChanged()"))
+    }
     @Test fun deletingARunningDownloadLetsTheQueueMoveOn() {
         assertTrue(read("DownloadController.kt").contains("val lv = live[id] ?: run { startNext(); signals.renderPanel(); return }"))
     }

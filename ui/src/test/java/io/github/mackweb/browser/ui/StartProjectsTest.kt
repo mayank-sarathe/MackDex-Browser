@@ -77,10 +77,26 @@ class StartProjectsTest {
         assertTrue(File(src + "InternalPageViews.kt").readText().contains("AboutPage.Tab.entries.firstOrNull { it.name.equals(section, true) }"))
     }
     @Test fun materialYouGetsOneQuietButtonBesideToDoAndASlotOnThePhoneBar() {
-        assertTrue(my.contains("b.id = \"mdxProjects\"") && my.contains("send(\"page:about:projects\")"))
-        assertTrue(my.contains("mdx-util-proj"))
+        assertTrue(my.contains("b.id = \"mdxProjects\"") && my.contains("mdx-util-proj"))
         assertTrue(myCss.contains(".mdxProjectsCont") && myCss.contains("inset-inline-start: calc(var(--gap) + 52px)"))
-        assertFalse(my.contains("artMackdex")) // no product art on this page: the button only opens the Projects tab
+    }
+    @Test fun onMaterialYouTheButtonOpensASidebarFromTheLeftNotAnotherPage() {
+        assertTrue(my.contains("var go = function () { projSide(!projSide.open); };"))
+        assertTrue(my.contains("closeAll(null); projSide(!projSide.open);"))                       // the phone bar's Projects slot too
+        assertFalse("the rocket no longer leaves the Start Page", my.contains("send(\"page:about:projects\")"))
+        assertTrue(myCss.contains("#mdxProjSide { position: fixed; top: 0; bottom: 0; inset-inline-start: 0;") && myCss.contains("transform: translateX(-105%)"))
+        assertTrue("a sheet above the tool bar on a phone", myCss.contains("#mdxProjSide { top: auto; bottom: var(--mdx-util-h, 56px); width: 100%;"))
+        assertTrue("the drawing keeps its colours under the Dark invert filter", myCss.contains("html.mdx-inv .mdx-pj-art { filter: invert(1) hue-rotate(180deg);"))
+    }
+    @Test fun theMaterialYouSidebarIsBuiltFromTextAndChecksLinks() {
+        val side = my.substring(my.indexOf("function projSide(on)"), my.indexOf("var PROJ_ICO"))
+        assertFalse("never innerHTML for list content", side.contains("innerHTML"))
+        assertTrue(side.contains("if (!PJ_OK.test(l.url)) return") && my.contains("github\\.com\\/mayank-sarathe"))
+        assertTrue(side.contains("e.key === \"Escape\"") && side.contains("scrim.addEventListener(\"click\""))
+        assertTrue(my.contains("PJL = s.projectList || []") && File(src + "MyState.kt").readText().contains(".put(\"projectList\", newtab.optJSONArray(\"projectList\") ?: JSONArray())"))
+        // the drawings are bundled next to the page, and are the same files the app's Projects tab uses
+        for (n in listOf("proj_mackdex.webp", "proj_visionpath.webp"))
+            assertArrayEquals(File("src/main/res/drawable-nodpi/$n").readBytes(), File("src/main/assets/material-you/images/$n").readBytes())
     }
     @Test fun oneSwitchHidesItOnBothPagesAndTheChoiceIsStoredOnByDefault() {
         assertTrue(home.contains("id=\"jtog\"") && home.contains("'projects:'+(on?'hide':'show')") && home.contains("projects(n.projects)"))
