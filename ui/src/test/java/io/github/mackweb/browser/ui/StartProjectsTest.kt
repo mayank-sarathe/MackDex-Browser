@@ -26,9 +26,24 @@ class StartProjectsTest {
         assertTrue(draw.contains("if(!PJ_OK.test(l.url)) return") && home.contains("github\\.com\\/mayank-sarathe"))
     }
     @Test fun theArtIsBundledSoNothingButTheListIsEverFetched() {
-        assertFalse(section.contains("<img")); assertFalse(section.contains("url(http")); assertFalse(section.contains("src="))
+        assertFalse(section.contains("<img")); assertFalse(section.contains("url(http")); assertFalse(section.contains("src=\"http"))
         assertTrue(section.contains("<template id=\"art-mackdex\">") && section.contains("id=\"artMackdex\"") && section.contains("<template id=\"art-visionpath\">"))
         assertTrue(about.contains("\"mackdex\" -> R.drawable.proj_mackdex") && about.contains("\"visionpath\" -> R.drawable.proj_visionpath"))
+    }
+    @Test fun learnMoreOpensASidebarOnThePageBuiltFromTextOnly() {
+        assertTrue(home.contains("<aside id=\"pside\" role=\"dialog\""))
+        val side = home.substring(home.indexOf("function pside(id)"), home.indexOf("function projectsDraw"))
+        assertFalse("never innerHTML for list content", side.contains("innerHTML"))
+        assertTrue(side.contains("if(!PJ_OK.test(l.url)) return"))                       // links are checked here too
+        assertTrue(side.contains("'Other projects'") && side.contains("e.key==='Escape'"))
+        assertTrue(home.contains("document.getElementById('scrim').onclick=function(){drawer(false); pside(null)}"))
+        assertTrue(":root.m #pside is a sheet from the bottom on a phone", home.contains(":root.m #pside{top:auto;left:0;right:0;bottom:0;width:100%"))
+    }
+    @Test fun theDeveloperStripShowsTheReadmePhotoInlined() {
+        assertTrue(section.contains("<div class=\"pdev\">{{devphoto}}"))
+        val hp = File(src + "HomePage.kt").readText()
+        assertTrue(hp.contains("withMarks.replace(\"{{devphoto}}\"") && hp.contains("R.drawable.dev_photo") && hp.contains("data:image/webp;base64,"))
+        assertTrue(File("src/main/res/drawable-nodpi/dev_photo.webp").length() in 1..20_000)
     }
     @Test fun buttonTextStaysReadableOnAPaleThemeAccent() {
         // seen on a tablet: the palette's pale accent with white text. The page now picks white or near-black by contrast.
@@ -51,7 +66,7 @@ class StartProjectsTest {
     @Test fun everyButtonGoesSomewhereReal() {
         val pages = Regex("data-page=\"([^\"]+)\"").findAll(section).map { it.groupValues[1] }.toSet()
         assertEquals(setOf("page:about", "page:about:support"), pages)
-        assertTrue(home.contains("more.onclick=function(){ b&&b.postMessage('page:about:projects') }"))
+        assertTrue("Learn more stays on the page: it opens the project sidebar", home.contains("more.onclick=function(){ pside(p.id) }"))
         assertEquals(InternalPage.ABOUT to "projects", PageRoutes.parse("page:about:projects"))
         assertEquals(InternalPage.ABOUT to "support", PageRoutes.parse("page:about:support"))
         assertEquals(InternalPage.ABOUT to null, PageRoutes.parse("page:about:nonsense"))
